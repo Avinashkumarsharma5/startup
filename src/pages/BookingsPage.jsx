@@ -11,6 +11,7 @@ import {
   updatePendingBookingDetails,
 } from "../lib/bookings";
 import { subscribeToBookingLocation } from "../lib/liveLocations";
+import { startBookingPayment } from "../lib/payments";
 
 function statusTone(status) {
   if (["Completed"].includes(status)) return "bg-emerald-100 text-emerald-800";
@@ -201,14 +202,13 @@ export default function BookingsPage() {
                           </div>
                         )}
                         {quote.status === "APPROVED" && booking.paymentStatus !== "PAID" && (
-                          <button type="button" onClick={() => {
-                            const baseUrl = import.meta.env.VITE_PAYMENT_CHECKOUT_URL;
-                            if (!baseUrl) {
-                              toast.error("Online payment is not configured yet.");
-                              return;
+                          <button type="button" onClick={async () => {
+                            try {
+                              await startBookingPayment({ bookingId: booking.id, quotationId: quote.id });
+                              toast.success("Payment verified and booking updated.");
+                            } catch (error) {
+                              toast.error(error.message || "Payment could not be completed.");
                             }
-                            const separator = baseUrl.includes("?") ? "&" : "?";
-                            window.location.href = `${baseUrl}${separator}booking_id=${encodeURIComponent(booking.id)}&quotation_id=${encodeURIComponent(quote.id)}&amount=${encodeURIComponent(quote.amount)}`;
                           }} className="mt-3 rounded-lg bg-[#800000] px-4 py-2 text-xs font-bold text-white">Pay securely online</button>
                         )}
                       </div>

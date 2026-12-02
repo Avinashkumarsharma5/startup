@@ -13,6 +13,7 @@ import BookingsPage from "./pages/BookingsPage";
 import UserProfile from "./pages/UserProfile";
 import VoiceAssistant from "./pages/VoiceAssistant";
 import SearchPage from "./pages/SearchPage";
+import PanditBooking from "./pages/PanditBooking";
 import ServiceProviderProfile from "./pages/ServiceProviderProfile";
 import VendorRegistration from "./components/layout/VendorRegistration";
 import SanskaraaNotifications from "./pages/Notification";
@@ -125,6 +126,8 @@ export default function App() {
       "/contact",
       "/contactpage",
       "/search",
+      "/panditbooking",
+      "/pandit-booking",
       "/vendor-registration",
       "/service-provider/profile",
     ]);
@@ -218,6 +221,8 @@ export default function App() {
           <Route path="/mobile" element={<MobileNumber />} />
           <Route path="/userprofile" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/panditbooking" element={<PanditBooking />} />
+          <Route path="/pandit-booking" element={<PanditBooking />} />
           <Route path="/admin/leads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/dashboard" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute allowRoles={[ROLE.SUPER_ADMIN]}><AdminUsers /></ProtectedRoute>} />
@@ -242,8 +247,6 @@ export default function App() {
           />
           <Route path="/services" element={<Navigate to="/search" replace />} />
           <Route path="/sanskaraashopapp" element={<Navigate to="/" replace />} />
-          <Route path="/panditbooking" element={<Navigate to="/search?query=pandit" replace />} />
-          <Route path="/pandit-booking" element={<Navigate to="/search?query=pandit" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 

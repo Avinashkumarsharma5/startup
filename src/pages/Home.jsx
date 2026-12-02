@@ -91,7 +91,7 @@ export default function EnhancedHome() {
               {categories.map((category) => {
                 const Icon = category.icon;
                 return (
-                  <motion.button key={category.name} type="button" whileHover={{ y: -4 }} onClick={() => navigate(`/search?query=${encodeURIComponent(category.query)}`)} className="rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:shadow-lg">
+                  <motion.button key={category.name} type="button" whileHover={{ y: -4 }} onClick={() => navigate(category.name === "Pandit Ji" ? "/panditbooking" : `/search?query=${encodeURIComponent(category.query)}`)} className="rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:shadow-lg">
                     <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${category.color}`}>
                       <Icon className="h-5 w-5" />
                     </div>

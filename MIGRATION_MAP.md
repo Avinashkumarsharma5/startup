@@ -1,5 +1,12 @@
 # Sanskaraa migration map
 
+## Marketplace migrations
+
+- `20261202000100_marketplace_worker_fields.sql` adds individual/contractor fields and availability.
+- `20261202000200_booking_quotations.sql` adds quotation submission, approval and rejection boundaries.
+- `20261202000300_marketplace_location_matching_payout.sql` adds locality fields, assignment matching and payout ledger.
+- `20261202000400_payment_hardening.sql` adds payment events, payout status controls, notifications and Pandit-role correction.
+
 ## Current implementation
 
 | Area | Supabase integration | Remaining limits |
