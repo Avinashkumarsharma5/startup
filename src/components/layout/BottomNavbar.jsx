@@ -51,8 +51,8 @@ export default function BottomNavbar() {
 
   const navItems = [
     { name: "Home", path: "/", icon: HomeIcon },
-    { name: "Find Worker", path: "/search", icon: Search },
-    { name: "Bookings", path: "/BookingsPage", icon: Bookmark },
+    { name: "Workers", path: "/search", icon: Search },
+    { name: "Bookings", path: "/bookingspage", icon: Bookmark },
     { name: "Join", path: "/vendor-registration", icon: Package },
   ];
 
