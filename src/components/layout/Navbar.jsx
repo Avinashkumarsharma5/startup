@@ -89,10 +89,10 @@ export default function Navbar({ onMicClick }) {
   };
 
   const menuItems = [
-    { name: "Services", path: "/services" },
-    { name: "Store", path: "/pujakits" },
-    { name: "Pandit Booking", path: "/panditbooking" },
-    { name: "Event", path: "/EventsPage" },
+    { name: "Find a Worker", path: "/search" },
+    { name: "My Bookings", path: "/bookingspage" },
+    { name: "For Workers", path: "/vendor-registration" },
+    { name: "Become a Contractor", path: "/vendor-registration" },
     { name: "Support", path: "/contact" },
   ];
 
@@ -122,7 +122,10 @@ export default function Navbar({ onMicClick }) {
                 className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
               />
             </div>
-            <span className="text-white font-bold text-lg sm:text-xl">Sanskaraa</span>
+            <div className="flex flex-col leading-none">
+              <span className="text-white font-bold text-base sm:text-lg">NEW MARKETPLACE NAME</span>
+              <span className="mt-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-100">Powered by Sanskaraa</span>
+            </div>
           </Link>
         </div>
 

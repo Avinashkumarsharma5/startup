@@ -46,19 +46,10 @@ export default function ForgetPassword() {
 
     return (
         <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF8E1] via-[#FFE4B5] to-[#FFD580] overflow-hidden p-4">
-            {/* Mandala Background */}
+            {/* Marketplace Background */}
             <div className="absolute inset-0 overflow-hidden">
-                <img
-                    src="/src/assets/images/mandala-bg.png"
-                    alt=""
-                    className="absolute opacity-10 w-[600px] h-[600px] top-10 right-10 animate-spin-slow"
-                />
-                <img
-                    src="/src/assets/images/mandala-bg.png"
-                    alt=""
-                    className="absolute opacity-5 w-[500px] h-[500px] -bottom-20 -left-20 animate-spin-slow"
-                    style={{ animationDirection: 'reverse', animationDuration: '100s' }}
-                />
+                <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-300/30 blur-3xl" />
+                <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-amber-300/30 blur-3xl" />
             </div>
 
             {/* Toast Notifications */}
@@ -85,12 +76,12 @@ export default function ForgetPassword() {
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                        src="/src/assets/images/sanskaraa-logo.png"
+                        src="/images/sanskaraa-logo.png"
                         alt="Sanskaraa"
                         className="w-14 h-14 object-contain mb-2"
                     />
-                    <h1 className="text-2xl font-bold text-[#5C3A21]">Sanskaraa</h1>
-                    <p className="text-sm italic text-[#8B4513]/70">"Preserving Traditions. Celebrating Culture."</p>
+                    <h1 className="text-2xl font-bold text-[#5C3A21]">NEW MARKETPLACE NAME</h1>
+                    <p className="text-sm italic text-[#8B4513]/70">Powered by Sanskaraa</p>
                 </div>
 
                 {/* Premium Glassmorphism Form Card */}
@@ -112,11 +103,6 @@ export default function ForgetPassword() {
                         transition={{ delay: 0.3 }}
                     >
                         <h2 className="text-2xl font-bold text-[#5C3A21] mb-4 flex items-center justify-center gap-2">
-                            <img 
-                                src="/src/assets/icons/diya.png" 
-                                alt="Diya" 
-                                className="w-6 h-6" 
-                            />
                             Forgot Password
                         </h2>
                         <p className="text-center text-sm text-[#8B4513]/70 mb-6">

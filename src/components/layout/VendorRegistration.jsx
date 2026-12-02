@@ -138,22 +138,25 @@ export default function VendorRegistration() {
 
   // vendor types and services (kept from your original)
   const vendorTypes = [
+    { value: "electrician", label: "Electrician", icon: "⚡" },
+    { value: "plumber", label: "Plumber", icon: "🚰" },
+    { value: "painter", label: "Painter", icon: "🎨" },
+    { value: "carpenter", label: "Carpenter", icon: "🪚" },
+    { value: "rajmistri", label: "Rajmistri", icon: "🏗️" },
+    { value: "labour", label: "General Labour", icon: "🧱" },
     { value: "pandit", label: "Pandit Ji", icon: "🕉️" },
-    { value: "lighting", label: "Lighting Provider", icon: "💡" },
-    { value: "videographer", label: "Videographer / Photographer", icon: "📷" },
-    { value: "sound", label: "Sound System", icon: "🔊" },
-    { value: "decorator", label: "Flower / Stage Decorator", icon: "🌸" },
-    { value: "event_planner", label: "Event Manager / Planner", icon: "📋" },
-    { value: "shopkeeper", label: "Shopkeeper / Caterer", icon: "🏪" },
-    { value: "astrologer", label: "Astrologer / Priest", icon: "🔮" },
-    { value: "caterer", label: "Caterer", icon: "🍽️" },
-    { value: "transport", label: "Transport Provider", icon: "🚗" }
+    { value: "ac_technician", label: "AC Technician", icon: "❄️" },
+    { value: "welder", label: "Welder", icon: "🔥" },
+    { value: "cleaner", label: "Cleaner", icon: "🧹" }
   ];
   const serviceOptions = [
-    "Wedding Ceremonies", "House Warming", "Birthday Pujas", "Festival Events",
-    "Mundan Ceremony", "Engagement Events", "Full Event Planning", "Live Streaming",
-    "HD Photography", "Drone Shots", "Traditional Decor", "Modern Theme Decor",
-    "Catering Services", "Prasad Preparation", "Vedic Rituals", "Horoscope Services"
+    "Wiring & Rewiring", "Fan / Light / Switch", "Electrical Repair",
+    "Pipe Leakage", "Bathroom Fitting", "Water Tank Installation",
+    "Interior Painting", "Exterior Painting", "Putty & Primer",
+    "Door / Window Repair", "Furniture Making", "Wood Polishing",
+    "Brick Work", "Plaster", "Tile Fitting", "House Construction",
+    "Loading / Unloading", "Shifting Assistance", "Construction Helpers",
+    "AC Repair", "Welding", "Cleaning", "Pest Control"
   ];
 
   // Remove any bank number saved by older versions, then load a safe draft.
@@ -186,6 +189,16 @@ export default function VendorRegistration() {
     pricing: String(savedDraft?.pricing ?? application?.pricing ?? ""),
     gst: String(savedDraft?.gst ?? ""),
     vendorId: String(savedDraft?.vendorId ?? application?.vendorId ?? ""),
+    accountType: String(savedDraft?.accountType ?? application?.accountType ?? "INDIVIDUAL"),
+    teamSize: String(savedDraft?.teamSize ?? application?.teamSize ?? "1"),
+    teamMembers: String(savedDraft?.teamMembers ?? application?.teamMembers ?? ""),
+    serviceArea: String(savedDraft?.serviceArea ?? application?.serviceArea ?? ""),
+    isAvailable: savedDraft?.isAvailable ?? application?.isAvailable ?? true,
+    district: String(savedDraft?.district ?? application?.district ?? ""),
+    block: String(savedDraft?.block ?? application?.block ?? ""),
+    panchayat: String(savedDraft?.panchayat ?? application?.panchayat ?? ""),
+    village: String(savedDraft?.village ?? application?.village ?? ""),
+    ward: String(savedDraft?.ward ?? application?.ward ?? ""),
   }), [application, currentUser?.email, savedDraft]);
 
   // small helper to generate Vendor ID
@@ -203,6 +216,9 @@ export default function VendorRegistration() {
       vendorType: Yup.string().required(t.vendorType + " required"),
       services: Yup.array().min(1, "Select at least one service"),
       experience: Yup.number().min(0).max(50).required("Experience required"),
+      accountType: Yup.string().oneOf(["INDIVIDUAL", "CONTRACTOR"]).required("Worker type required"),
+      teamSize: Yup.number().min(1).max(500).required("Team size required"),
+      serviceArea: Yup.string().required("Service area required"),
     }),
     Yup.object({
       bankAccount: Yup.string().matches(/^\d{9,18}$/, "Invalid account number").required(t.bankAccount + " required"),
@@ -215,7 +231,7 @@ export default function VendorRegistration() {
   );
   const fieldsByStep = [
     ["name", "phone", "email", "location"],
-    ["vendorType", "services", "experience"],
+    ["vendorType", "services", "experience", "accountType", "teamSize", "serviceArea"],
     ["bankAccount", "ifsc"],
   ];
 
@@ -386,6 +402,16 @@ export default function VendorRegistration() {
         gst: values.gst || "",
         vendorId: values.vendorId || application?.vendorId || generateVendorId(),
         ifscBankName,
+        accountType: values.accountType,
+        teamSize: values.teamSize,
+        teamMembers: values.teamMembers || "",
+        serviceArea: values.serviceArea,
+        isAvailable: values.isAvailable,
+        district: values.district,
+        block: values.block,
+        panchayat: values.panchayat,
+        village: values.village,
+        ward: values.ward,
         estimatedApproval: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
       };
       const filesMeta = { ...(application?.filesMeta || {}) };
@@ -612,12 +638,36 @@ export default function VendorRegistration() {
                             </div>
                             <ErrorMessage name="location" component="div" className="text-red-500 text-sm mt-1" />
                           </div>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <Field name="district" placeholder="District" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                            <Field name="block" placeholder="Block" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                            <Field name="panchayat" placeholder="Panchayat" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                            <Field name="village" placeholder="Village / City" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                            <Field name="ward" placeholder="Ward" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                          </div>
                         </div>
                       )}
 
                       {/* Step 2 */}
                       {step === 2 && (
                         <div ref={formRefs[1]} className="space-y-6">
+                          <div>
+                            <label className="block text-lg font-semibold text-gray-700 mb-3">Worker account type</label>
+                            <div className="grid grid-cols-2 gap-3">
+                              {[
+                                ["INDIVIDUAL", "Individual Worker", "Work alone or with occasional help"],
+                                ["CONTRACTOR", "Contractor / Team Leader", "Manage a team and accept larger projects"],
+                              ].map(([value, label, description]) => (
+                                <button key={value} type="button" onClick={() => setFieldValue("accountType", value)} className={`rounded-xl border-2 p-4 text-left ${values.accountType === value ? "border-amber-500 bg-amber-50" : "border-gray-200 bg-white"}`}>
+                                  <span className="block font-semibold text-gray-800">{label}</span>
+                                  <span className="mt-1 block text-xs text-gray-500">{description}</span>
+                                </button>
+                              ))}
+                            </div>
+                            <Field name="accountType" type="hidden" />
+                            <ErrorMessage name="accountType" component="div" className="text-red-500 text-sm mt-1" />
+                          </div>
+
                           <div>
                             <label className="block text-lg font-semibold text-gray-700 mb-4">{t.vendorType}</label>
                             <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -652,9 +702,27 @@ export default function VendorRegistration() {
                               <ErrorMessage name="experience" component="div" className="text-red-500 text-sm mt-1" />
                             </div>
                             <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">Service area / radius</label>
+                              <Field name="serviceArea" placeholder="Village, block or district" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
+                              <ErrorMessage name="serviceArea" component="div" className="text-red-500 text-sm mt-1" />
+                            </div>
+                            <div>
                               <label className="block text-sm font-medium text-gray-700 mb-2">Certifications</label>
                               <Field name="certifications" placeholder="Awards & certifications (Optional)" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
                             </div>
+                            {values.accountType === "CONTRACTOR" && (
+                              <>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Team size</label>
+                                  <Field name="teamSize" type="number" min="1" max="500" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
+                                  <ErrorMessage name="teamSize" component="div" className="text-red-500 text-sm mt-1" />
+                                </div>
+                                <div className="md:col-span-2">
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Team member names / skills</label>
+                                  <Field name="teamMembers" as="textarea" rows="3" placeholder="Worker names and skills, separated by commas" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
+                                </div>
+                              </>
+                            )}
                           </div>
 
                           {/* Document Uploads (categorized) */}

@@ -75,7 +75,19 @@ export default function MiniAssistant({ onClose }) {
     let res = "";
     const input = userInput.toLowerCase();
 
-    if (input.includes("date")) {
+    if (input.includes("electrician") || input.includes("प्लंबर") || input.includes("plumber")) {
+      res = language === "Hindi"
+        ? "कृपया नीचे खोज पेज खोलें और अपनी ज़रूरत की सेवा और पता चुनें।"
+        : "Open the worker search page and choose your service, address and preferred time.";
+    } else if (input.includes("booking") || input.includes("book") || input.includes("बुक")) {
+      res = language === "Hindi"
+        ? "आप अपनी बुकिंग, quotation और payment status My Bookings में देख सकते हैं।"
+        : "You can track assignments, quotations and payments in My Bookings.";
+    } else if (input.includes("worker") || input.includes("worker") || input.includes("worker")) {
+      res = language === "Hindi"
+        ? "सत्यापित workers की सूची देखने के लिए Find a Worker खोलें।"
+        : "Open Find a Worker to view verified local workers.";
+    } else if (input.includes("date")) {
       const today = new Date().toLocaleDateString(
         language === "Hindi" ? "hi-IN" : "en-US",
         { weekday: "long", year: "numeric", month: "long", day: "numeric" }
@@ -84,25 +96,6 @@ export default function MiniAssistant({ onClose }) {
         language === "Hindi"
           ? `आज की तारीख है ${today}`
           : `Today's date is ${today}`;
-    } else if (input.includes("quote")) {
-      const quotes =
-        language === "Hindi"
-          ? [
-              "मन ही सब कुछ है। जो आप सोचते हैं, वही आप बन जाते हैं।",
-              "शांति भीतर से आती है। इसे बाहर मत ढूंढो।",
-            ]
-          : [
-              "The mind is everything. What you think, you become.",
-              "Peace comes from within. Do not seek it without.",
-            ];
-      res =
-        language === "Hindi"
-          ? `आपके लिए एक प्रेरणादायक संदेश: ${
-              quotes[Math.floor(Math.random() * quotes.length)]
-            }`
-          : `Here's an inspirational quote: ${
-              quotes[Math.floor(Math.random() * quotes.length)]
-            }`;
     } else {
       res =
         language === "Hindi"
@@ -151,7 +144,7 @@ export default function MiniAssistant({ onClose }) {
           <div className="bg-white/20 p-1 rounded-lg">
             <Brain size={16} />
           </div>
-          <span className="font-semibold text-sm">Guru Mini AI</span>
+          <span className="font-semibold text-sm">Marketplace Assistant</span>
         </div>
         <div className="flex gap-1">
           <button

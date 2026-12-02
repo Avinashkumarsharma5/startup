@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import MobileNumber from "./components/auth/mno";
@@ -8,11 +8,7 @@ import Footer from "./components/layout/Footer";
 import BottomNavbar from "./components/layout/BottomNavbar";
 
 import Home from "./pages/Home";
-import Services from "./pages/Services";
-import PujaKits from "./pages/PujaKits";
 import Auth from "./components/auth/Auth";
-import PanditBooking from "./pages/PanditBooking";
-import EventsPage from "./pages/EventsPage";
 import BookingsPage from "./pages/BookingsPage";
 import UserProfile from "./pages/UserProfile";
 import VoiceAssistant from "./pages/VoiceAssistant";
@@ -22,8 +18,6 @@ import VendorRegistration from "./components/layout/VendorRegistration";
 import SanskaraaNotifications from "./pages/Notification";
 import ForgetPassword from "./pages/ForgetPassword";
 import ResetPassword from "./pages/ResetPassword";
-import SanskaraaShopApp from "./pages/SanskaraaShopApp";
-import EventManagement from "./pages/EventManagement";
 import ContactPage from "./components/layout/ContactPage";
 import SanskaraaLoader from "./components/layout/SanskaraaLoader";
 import AdminLeads from "./pages/AdminLeads";
@@ -130,10 +124,6 @@ export default function App() {
       "/reset-password",
       "/contact",
       "/contactpage",
-      "/services",
-      "/pujakits",
-      "/panditbooking",
-      "/eventspage",
       "/search",
       "/vendor-registration",
       "/service-provider/profile",
@@ -183,8 +173,6 @@ export default function App() {
     "/reset-password",
     "/vendor-registration",
     "/service-provider/profile",
-    "/alphastore/checkout",
-    "/alphastore/order-success"
   ];
 
   const hideLayout = noLayoutRoutes.includes(
@@ -214,8 +202,6 @@ export default function App() {
       <main className="flex-grow relative">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/pujakits" element={<PujaKits />} />
 
           {/* Auth */}
           <Route path="/auth" element={<Auth />} />
@@ -225,9 +211,6 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Pages */}
-          <Route path="/panditbooking" element={<PanditBooking />} />
-          <Route path="/pandit-booking" element={<PanditBooking />} />
-          <Route path="/eventspage" element={<EventsPage />} />
           <Route path="/bookingspage" element={<BookingsPage />} />
           <Route path="/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/customer/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
@@ -235,7 +218,6 @@ export default function App() {
           <Route path="/mobile" element={<MobileNumber />} />
           <Route path="/userprofile" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/search" element={<SearchPage />} />
-          <Route path="/eventmanagement" element={<EventManagement />} />
           <Route path="/admin/leads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/dashboard" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute allowRoles={[ROLE.SUPER_ADMIN]}><AdminUsers /></ProtectedRoute>} />
@@ -258,10 +240,11 @@ export default function App() {
             path="/notifications"
             element={<ProtectedRoute><SanskaraaNotifications /></ProtectedRoute>}
           />
-          <Route
-            path="/sanskaraashopapp"
-            element={<SanskaraaShopApp />}
-          />
+          <Route path="/services" element={<Navigate to="/search" replace />} />
+          <Route path="/sanskaraashopapp" element={<Navigate to="/" replace />} />
+          <Route path="/panditbooking" element={<Navigate to="/search?query=pandit" replace />} />
+          <Route path="/pandit-booking" element={<Navigate to="/search?query=pandit" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
         {/* Voice Assistant */}

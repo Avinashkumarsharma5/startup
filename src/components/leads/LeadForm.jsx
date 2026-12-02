@@ -21,7 +21,7 @@ const DEFAULT_FORM = {
 export default function LeadForm({
   service = "General Enquiry",
   title = "Tell us what you need",
-  subtitle = "We’ll connect you with the right Pandit, vendor or event specialist.",
+  subtitle = "We’ll connect you with the right verified worker or contractor.",
   compact = false,
   className = "",
 }) {
@@ -182,13 +182,13 @@ export default function LeadForm({
             name="service"
             value={form.service}
             onChange={handleChange}
-            placeholder="Wedding Puja / Decoration"
+            placeholder="Electrician / Plumbing / Painting"
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none focus:border-[#C9A24D]"
           />
         </label>
 
         <label className="space-y-2 text-sm font-medium text-slate-700">
-          Event / Puja type
+          Service requirement
           <input
             type="text"
             name="eventType"

@@ -29,15 +29,18 @@ export default function Footer() {
         <div className="flex flex-col items-center md:items-start">
           <div className="flex items-center gap-3">
             <img
-              src="images/sanskaraa-logo.png"
+              src="/images/sanskaraa-logo.png"
               alt="Sanskaraa"
               className="h-11 w-11 drop-shadow-[0_0_8px_rgba(255,215,0,0.45)]"
             />
-            <h2 className="text-2xl font-bold tracking-wide">Sanskaraa</h2>
+            <div>
+              <h2 className="text-xl font-bold tracking-wide">NEW MARKETPLACE NAME</h2>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFD700]/70">Powered by Sanskaraa</p>
+            </div>
           </div>
 
           <p className="mt-3 text-sm italic text-[#FFD700]/80 max-w-xs">
-            “Ārambh se Sampūrṇ tak – har kadam mein saath!”
+            Trusted local skilled workers and contractor teams.
           </p>
 
           {/* Social Icons */}

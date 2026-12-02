@@ -75,7 +75,6 @@ export default function AdminDashboard() {
       { label: "Analytics", path: "/admin/analytics", icon: BarChart3 },
     ] : []),
     ...(role === "SUPER_ADMIN" ? [{ label: "User Roles", path: "/admin/users", icon: ShieldCheck }] : []),
-    { label: "Services", path: "/services", icon: Settings },
   ];
 
   if (loading) return <div className="min-h-screen bg-[#FFF9F2] p-8 text-slate-700">Loading admin dashboard...</div>;
@@ -154,7 +153,7 @@ export default function AdminDashboard() {
           <div className="mt-8 rounded-2xl border border-[#E8D19B] bg-white p-5">
             <h2 className="mb-4 text-lg font-bold text-[#7A1A1A]">Quick Actions</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[["Manage Leads", "/admin/leads"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage Services", "/services"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
+              {[["Manage Leads", "/admin/leads"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
             </div>
           </div>
         </div>
@@ -167,6 +166,14 @@ function AssignBooking({ booking, providers, onAssigned }) {
   const [providerId, setProviderId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const normalizedService = String(booking.service || booking.booking_type || "").toLowerCase();
+  const preferredId = booking.preferredWorkerId || booking.preferred_worker_id;
+  const eligibleProviders = (providers || []).filter((provider) => {
+    if (preferredId) return provider.user_id === preferredId;
+    return !normalizedService || String(provider.vendor_type || "").toLowerCase().includes(normalizedService.replaceAll(" ", "_"))
+      || normalizedService.includes(String(provider.vendor_type || "").toLowerCase());
+  });
+  const choices = eligibleProviders.length ? eligibleProviders : providers || [];
   const assign = async () => {
     if (!providerId) return;
     setBusy(true); setError("");
@@ -179,7 +186,7 @@ function AssignBooking({ booking, providers, onAssigned }) {
       setError(cause.message || "Could not assign provider.");
     } finally { setBusy(false); }
   };
-  return <div className="flex flex-wrap items-center gap-2"><select aria-label="Choose an approved provider" value={providerId} onChange={(event) => setProviderId(event.target.value)} className="max-w-48 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option value="">Assign provider</option>{providers.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}</select><button disabled={!providerId || busy} onClick={() => void assign()} className="rounded-lg bg-[#800000] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Assigning…" : "Assign"}</button>{error && <span role="alert" className="w-full text-xs text-red-700">{error}</span>}</div>;
+  return <div className="flex flex-wrap items-center gap-2"><select aria-label="Choose an eligible provider" value={providerId} onChange={(event) => setProviderId(event.target.value)} className="max-w-48 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option value="">Assign provider</option>{choices.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}</select><button disabled={!providerId || busy} onClick={() => void assign()} className="rounded-lg bg-[#800000] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Assigning…" : "Assign"}</button>{error && <span role="alert" className="w-full text-xs text-red-700">{error}</span>}</div>;
 }
 
 function DashboardList({ title, icon: Icon, rows, empty, render }) {

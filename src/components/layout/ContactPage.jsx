@@ -623,7 +623,7 @@ export default function ContactPage() {
             
             {/* Emotional Connect Text */}
             <p className="text-[#7A1A1A] font-medium text-base sm:text-lg mb-4 sm:mb-6">
-              Pandit booking ho ya Puja kit delay — hum turant madad karte hain 🙏
+              Worker booking, quotation, payment ya complaint — hum turant madad karte hain।
             </p>
             
             <p className="text-gray-600 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
@@ -799,10 +799,10 @@ export default function ContactPage() {
                           className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
                         >
                           <option value="">Select Category</option>
-                          <option>Pandit Booking</option>
-                          <option>Puja Kit Order</option>
+                          <option>Worker Booking</option>
+                          <option>Contractor Project</option>
                           <option>Payment Issue</option>
-                          <option>Event Services</option>
+                          <option>Pandit Ji Booking</option>
                           <option>General Query</option>
                         </select>
                       </div>
@@ -843,7 +843,7 @@ export default function ContactPage() {
                       />
                       {/* Microcopy Example */}
                       <p className="text-xs text-gray-500 mt-1">
-                        Example: "Pandit ji late aaye aur puja delay ho gaya"
+                        Example: "Electrician booking assignment me 2 din lag gaya"
                       </p>
                       <div className="flex justify-between mt-2">
                         <span className={`text-xs ${formData.message.length < 10 ? 'text-red-500' : 'text-green-500'}`}>

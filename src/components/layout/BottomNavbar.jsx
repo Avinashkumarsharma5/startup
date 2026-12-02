@@ -51,9 +51,9 @@ export default function BottomNavbar() {
 
   const navItems = [
     { name: "Home", path: "/", icon: HomeIcon },
-    { name: "Search", path: "/search", icon: Search },
-    { name: "Kits", path: "/pujakits", icon: Package },
+    { name: "Find Worker", path: "/search", icon: Search },
     { name: "Bookings", path: "/BookingsPage", icon: Bookmark },
+    { name: "Join", path: "/vendor-registration", icon: Package },
   ];
 
   const moreItems = useMemo(

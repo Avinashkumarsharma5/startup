@@ -36,7 +36,7 @@ export async function fetchAdminDashboardData({ role = "ADMIN" } = {}) {
     client.from("bookings").select("*").order("created_at", { ascending: false }).limit(6),
     client.from("leads").select("*").gte("next_follow_up_at", startOfDay).lt("next_follow_up_at", endOfDay).order("next_follow_up_at", { ascending: true }).limit(100),
     canManageVendors
-      ? client.from("vendor_profiles").select("user_id,business_name,vendor_type").eq("verification_status", "APPROVED").order("business_name").limit(200)
+      ? client.from("vendor_profiles").select("user_id,business_name,vendor_type,district,block,panchayat,village,ward,is_available,account_type,team_size").eq("verification_status", "APPROVED").eq("is_available", true).order("business_name").limit(200)
       : Promise.resolve({ data: [], error: null }),
   ]);
   for (const result of [statsResult, leadsResult, vendorsResult, bookingsResult, followUpsResult, providersResult]) if (result.error) throw result.error;

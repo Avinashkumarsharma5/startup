@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const messages = [
  
-  "Connecting traditions with technology…"
+  "Connecting customers with trusted local workers…"
 ];
 
 const SanskaraaLoader = () => {

@@ -23,6 +23,13 @@ function toUiBooking(row) {
     status: state.charAt(0) + state.slice(1).toLowerCase().replaceAll("_", " "),
     totalAmount: Number(row.total_amount || 0),
     paymentStatus: row.payment_status,
+    district: detail.district || row.district,
+    block: detail.block || row.block,
+    panchayat: detail.panchayat || row.panchayat,
+    village: detail.village || row.village,
+    ward: detail.ward || row.ward,
+    pricingType: detail.pricingType || row.pricing_type,
+    preferredWorkerId: detail.preferredWorkerId || row.preferred_worker_id,
     createdAt: row.created_at,
     providerId: row.provider_id,
   };
@@ -59,6 +66,13 @@ export async function saveUserBooking(booking) {
     city: booking.city || null,
     state: booking.state || null,
     pincode: booking.pincode || null,
+    district: booking.district || null,
+    block: booking.block || null,
+    panchayat: booking.panchayat || null,
+    village: booking.village || null,
+    ward: booking.ward || null,
+    preferred_worker_id: booking.preferredWorkerId || null,
+    pricing_type: booking.pricingType || "FIXED",
     notes: JSON.stringify({ ...booking, id: undefined, userId: undefined, status: undefined, totalAmount: undefined }),
     subtotal: amount,
     total_amount: amount,
@@ -134,4 +148,39 @@ export async function updatePendingBookingDetails(booking) {
 
 export async function deleteUserBooking(bookingId) {
   return updateUserBooking(bookingId, { status: "cancelled", cancellation_reason: "Cancelled by customer" });
+}
+
+export async function submitBookingQuotation(bookingId, amount, items = [], notes = "") {
+  const numericAmount = Number(amount);
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) throw new Error("Enter a valid quotation amount.");
+  const { data, error } = await requireSupabase().rpc("submit_booking_quotation", {
+    p_booking_id: bookingId,
+    p_amount: numericAmount,
+    p_items: Array.isArray(items) ? items : [],
+    p_notes: notes || null,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchBookingQuotations(bookingId) {
+  const { data, error } = await requireSupabase()
+    .from("booking_quotations")
+    .select("*")
+    .eq("booking_id", bookingId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function approveBookingQuotation(quotationId) {
+  const { data, error } = await requireSupabase().rpc("approve_booking_quotation", { p_quote_id: quotationId });
+  if (error) throw error;
+  return data;
+}
+
+export async function rejectBookingQuotation(quotationId) {
+  const { data, error } = await requireSupabase().rpc("reject_booking_quotation", { p_quote_id: quotationId });
+  if (error) throw error;
+  return data;
 }

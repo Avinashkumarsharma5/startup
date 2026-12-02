@@ -237,7 +237,7 @@ export default function AdminLeads() {
                 <p className="mt-1 font-semibold text-slate-800">{selectedLead.city || "Not provided"}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.12em] text-slate-400">Event / Puja</p>
+                <p className="text-xs uppercase tracking-[0.12em] text-slate-400">Service Requirement</p>
                 <p className="mt-1 font-semibold text-slate-800">{selectedLead.eventType || "—"}</p>
               </div>
               <div>

@@ -1,227 +1,236 @@
-import React, { useState } from "react";
-import { FiSearch, FiMic, FiCalendar, FiShoppingBag } from "react-icons/fi";
-import { motion } from "framer-motion";
+import React, { useEffect, useMemo, useState } from "react";
+import { MapPin, Search, ShieldCheck, Briefcase, X } from "lucide-react";
+import toast from "react-hot-toast";
+import { requireSupabase } from "../lib/supabase";
+import { getCurrentUser } from "../lib/supabaseAuth";
+import { saveUserBooking } from "../lib/bookings";
 
-// ================= MOCK DATA =================
-const data = [
-  // Puja
-  {
-    id: 1,
-    name: "Griha Pravesh Puja",
-    category: "Home Ritual",
-    categoryType: "PUJA",
-    icon: "🏡",
-  },
-  {
-    id: 2,
-    name: "Vastu Shanti Puja",
-    category: "Home Ritual",
-    categoryType: "PUJA",
-    icon: "🪔",
-  },
-
-  // Pandit
-  {
-    id: 3,
-    name: "Pandit Ji for Puja",
-    category: "Pandit Service",
-    categoryType: "PANDIT",
-    icon: "👳‍♂️",
-  },
-
-  // Catering
-  {
-    id: 4,
-    name: "Wedding Catering Service",
-    category: "Catering",
-    categoryType: "CATERING",
-    icon: "🍽️",
-  },
-
-  // Decoration
-  {
-    id: 5,
-    name: "Wedding Decoration",
-    category: "Decoration",
-    categoryType: "DECORATION",
-    icon: "🎊",
-  },
-
-  // Puja Kits
-  {
-    id: 6,
-    name: "Lakshmi Puja Kit",
-    category: "Puja Kits",
-    categoryType: "PUJA_KIT",
-    icon: "🎁",
-  },
-  {
-    id: 7,
-    name: "Ganesh Puja Kit",
-    category: "Puja Kits",
-    categoryType: "PUJA_KIT",
-    icon: "🎁",
-  },
+const WORKER_TYPES = [
+  "electrician", "plumber", "painter", "carpenter", "rajmistri",
+  "labour", "pandit", "ac_technician", "welder", "cleaner",
 ];
 
-// ================= SMART CATEGORY DETECTION =================
-const detectCategoryFromQuery = (query) => {
-  const q = query.toLowerCase();
+function titleCase(value) {
+  return String(value || "")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
-  if (q.includes("cater") || q.includes("food")) return "CATERING";
-  if (q.includes("decor")) return "DECORATION";
-  if (q.includes("pandit") || q.includes("priest")) return "PANDIT";
-  if (q.includes("kit")) return "PUJA_KIT";
-  if (q.includes("puja") || q.includes("katha")) return "PUJA";
-
-  return null;
-};
-
-// ================= COMPONENT =================
 export default function SearchPage() {
-  const params = new URLSearchParams(window.location.search);
-  const initialQuery = params.get("query") || "";
-
+  const initialQuery = new URLSearchParams(window.location.search).get("query") || "";
   const [query, setQuery] = useState(initialQuery);
-  const [listening, setListening] = useState(false);
-
-  // ================= VOICE SEARCH =================
-  const handleVoiceSearch = () => {
-    if (!("webkitSpeechRecognition" in window)) {
-      alert("Voice search not supported");
-      return;
-    }
-
-    const recognition = new window.webkitSpeechRecognition();
-    recognition.lang = "en-IN";
-    recognition.interimResults = false;
-
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
-
-    recognition.onresult = (e) => {
-      setQuery(e.results[0][0].transcript);
-    };
-
-    recognition.start();
-  };
-
-  // ================= FILTER LOGIC =================
-  const detectedCategory = detectCategoryFromQuery(query);
-
-  const results = data.filter((item) => {
-    const textMatch =
-      item.name.toLowerCase().includes(query.toLowerCase()) ||
-      item.category.toLowerCase().includes(query.toLowerCase());
-
-    const categoryMatch = detectedCategory
-      ? item.categoryType === detectedCategory
-      : true;
-
-    return textMatch && categoryMatch;
+  const [workers, setWorkers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedWorker, setSelectedWorker] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    date: "", time: "", address: "", city: "Ranchi", state: "Jharkhand",
+    pincode: "", district: "Ranchi", block: "", panchayat: "", village: "", ward: "",
+    problem: "", pricingType: "FIXED",
   });
 
-  // ================= CLICK HANDLER =================
-  const handleResultClick = (item) => {
-    switch (item.categoryType) {
-      case "CATERING":
-        window.location.href = "/catering-booking";
-        break;
-      case "DECORATION":
-        window.location.href = "/decoration-booking";
-        break;
-      case "PANDIT":
-        window.location.href = "/pandit-booking";
-        break;
-      case "PUJA_KIT":
-        window.location.href = `/puja-kits?kit=${encodeURIComponent(
-          item.name
-        )}`;
-        break;
-      default:
-        alert(item.name);
+  useEffect(() => {
+    let active = true;
+    const loadWorkers = async () => {
+      try {
+        setLoading(true);
+        const { data, error } = await requireSupabase()
+          .from("vendor_profiles")
+          .select("user_id,business_name,vendor_type,description,phone,address,city,state,pincode,service_area,account_type,team_size,is_available")
+          .eq("verification_status", "APPROVED")
+          .eq("is_available", true)
+          .order("business_name");
+        if (error) throw error;
+        if (active) setWorkers(data || []);
+      } catch (error) {
+        console.error("Unable to load workers:", error);
+        toast.error(error.message || "Verified workers could not be loaded.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void loadWorkers();
+    return () => { active = false; };
+  }, []);
+
+  const results = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return workers;
+    return workers.filter((worker) => [
+      worker.business_name,
+      worker.vendor_type,
+      worker.description,
+      worker.city,
+      worker.state,
+      worker.service_area,
+    ].some((value) => String(value || "").toLowerCase().includes(normalized)));
+  }, [query, workers]);
+
+  const openBooking = (worker) => {
+    setSelectedWorker(worker);
+    setForm((current) => ({
+      ...current,
+      city: worker.city || current.city,
+      state: worker.state || current.state,
+      pincode: worker.pincode || current.pincode,
+    }));
+  };
+
+  const submitBooking = async (event) => {
+    event.preventDefault();
+    if (!form.address.trim() || !form.problem.trim() || !form.date) {
+      toast.error("Please add the work, address and preferred date.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const user = await getCurrentUser();
+      if (!user) throw new Error("Please sign in to create a booking.");
+      await saveUserBooking({
+        type: titleCase(selectedWorker.vendor_type),
+        service: titleCase(selectedWorker.vendor_type),
+        event: `${titleCase(selectedWorker.vendor_type)} service`,
+        date: form.date,
+        time: form.time,
+        address: form.address,
+        city: form.city,
+        state: form.state,
+        pincode: form.pincode,
+        district: form.district,
+        block: form.block,
+        panchayat: form.panchayat,
+        village: form.village,
+        ward: form.ward,
+        notes: form.problem,
+        preferredWorkerId: selectedWorker.user_id,
+        pricingType: form.pricingType,
+        totalAmount: 0,
+      });
+      setSelectedWorker(null);
+      toast.success("Booking request submitted. The admin will match and approve a worker.");
+    } catch (error) {
+      console.error("Booking submission failed:", error);
+      toast.error(error.message || "Booking could not be submitted.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // ================= UI =================
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fff7e0] via-[#ffe8b3] to-[#ffd9a2] flex flex-col items-center pt-20 px-4 pb-12">
-      
-      {/* SEARCH BAR */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-2xl bg-white rounded-full shadow-md flex items-center px-4 py-3 border border-amber-300"
-      >
-        <FiSearch className="text-amber-600 mr-3" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search Catering, Pandit, Puja Kits..."
-          className="flex-1 outline-none text-sm bg-transparent"
-        />
-        <button
-          onClick={handleVoiceSearch}
-          className={`p-2 rounded-full ${
-            listening ? "animate-pulse bg-amber-100" : ""
-          }`}
-        >
-          <FiMic
-            className={listening ? "text-red-500" : "text-orange-500"}
-          />
-        </button>
-      </motion.div>
+    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <div className="rounded-3xl bg-gradient-to-r from-orange-600 to-amber-500 p-6 text-white shadow-lg sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-100">Verified local services</p>
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Find a trusted worker near you</h1>
+          <div className="mt-5 flex items-center rounded-2xl bg-white px-4 py-3 shadow-sm">
+            <Search className="mr-3 h-5 w-5 text-orange-600" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search electrician, plumber, painter..."
+              className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            />
+          </div>
+        </div>
 
-      {/* RESULTS */}
-      <div className="mt-10 w-full max-w-3xl">
-        {query === "" ? (
-          <p className="text-center text-gray-500">
-            Type or speak to search Sanskaraa 🔍
-          </p>
+        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+          {["", ...WORKER_TYPES].map((type) => (
+            <button
+              key={type || "all"}
+              type="button"
+              onClick={() => setQuery(type)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold ${query === type || (!query && !type) ? "border-orange-500 bg-orange-500 text-white" : "border-orange-200 bg-white text-slate-700"}`}
+            >
+              {type ? titleCase(type) : "All Services"}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <p className="mt-10 text-center text-sm text-slate-500">Loading verified workers...</p>
         ) : results.length === 0 ? (
-          <p className="text-center text-gray-600">
-            No results found 😔
-          </p>
+          <div className="mt-10 rounded-2xl border border-dashed border-orange-200 bg-white p-8 text-center">
+            <p className="font-semibold text-slate-800">No available workers found</p>
+            <p className="mt-2 text-sm text-slate-500">Try a nearby category or submit a general booking request.</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {results.map((item) => (
-              <motion.div
-                key={item.id}
-                whileHover={{ scale: 1.04 }}
-                className="bg-white p-5 rounded-2xl shadow-md border border-amber-200 flex gap-4 cursor-pointer"
-                onClick={() => handleResultClick(item)}
-              >
-                <div className="text-3xl">{item.icon}</div>
-                <div>
-                  <h3 className="font-semibold text-rose-800">
-                    {item.name}
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    {item.category}
-                  </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {results.map((worker) => (
+              <article key={worker.user_id} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="font-bold text-[#7A1A1A]">{worker.business_name || "Verified Worker"}</h2>
+                    <p className="mt-1 flex items-center gap-1 text-sm text-slate-600">
+                      <Briefcase className="h-4 w-4 text-orange-500" />
+                      {titleCase(worker.vendor_type)}
+                      {worker.account_type === "CONTRACTOR" ? " · Team Contractor" : " · Individual"}
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" /> Verified
+                  </span>
                 </div>
-              </motion.div>
+                <p className="mt-4 line-clamp-2 text-sm text-slate-600">{worker.description || "Skilled local service provider."}</p>
+                <p className="mt-3 flex items-center gap-1 text-sm text-slate-500">
+                  <MapPin className="h-4 w-4" />
+                  {[worker.service_area, worker.city, worker.state].filter(Boolean).join(", ") || "Service area not set"}
+                </p>
+                {worker.account_type === "CONTRACTOR" && (
+                  <p className="mt-2 text-xs font-semibold text-slate-600">Team size: {worker.team_size || 1}</p>
+                )}
+                <button type="button" onClick={() => openBooking(worker)} className="mt-5 w-full rounded-xl bg-[#800000] px-4 py-3 text-sm font-bold text-white">
+                  Request booking
+                </button>
+              </article>
             ))}
           </div>
         )}
       </div>
 
-      {/* QUICK LINKS */}
-      <div className="flex gap-4 mt-14">
-        <button
-          onClick={() => (window.location.href = "/puja-kits")}
-          className="flex items-center gap-2 bg-white px-5 py-2 rounded-full border shadow-sm"
-        >
-          <FiShoppingBag /> Puja Kits
-        </button>
-        <button
-          onClick={() => (window.location.href = "/pandit-booking")}
-          className="flex items-center gap-2 bg-white px-5 py-2 rounded-full border shadow-sm"
-        >
-          <FiCalendar /> Book Pandit Ji
-        </button>
-      </div>
-    </div>
+      {selectedWorker && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={() => setSelectedWorker(null)}>
+          <form onSubmit={submitBooking} onMouseDown={(event) => event.stopPropagation()} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Booking request</p>
+                <h2 className="mt-1 text-xl font-bold text-[#7A1A1A]">{selectedWorker.business_name}</h2>
+              </div>
+              <button type="button" onClick={() => setSelectedWorker(null)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="text-sm font-semibold text-slate-700">Preferred date<input required type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
+              <label className="text-sm font-semibold text-slate-700">Preferred time<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
+            </div>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Work details<textarea required rows="3" value={form.problem} onChange={(event) => setForm({ ...form, problem: event.target.value })} placeholder="Describe the problem or project..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Full address<textarea required rows="2" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} placeholder="City" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.state} onChange={(event) => setForm({ ...form, state: event.target.value })} placeholder="State" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.pincode} onChange={(event) => setForm({ ...form, pincode: event.target.value })} placeholder="PIN code" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <input value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} placeholder="District" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.block} onChange={(event) => setForm({ ...form, block: event.target.value })} placeholder="Block" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.panchayat} onChange={(event) => setForm({ ...form, panchayat: event.target.value })} placeholder="Panchayat" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.village} onChange={(event) => setForm({ ...form, village: event.target.value })} placeholder="Village / City" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <input value={form.ward} onChange={(event) => setForm({ ...form, ward: event.target.value })} placeholder="Ward" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            </div>
+            <fieldset className="mt-4">
+              <legend className="text-sm font-semibold text-slate-700">Pricing</legend>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                {["FIXED", "INSPECTION"].map((type) => (
+                  <button key={type} type="button" onClick={() => setForm({ ...form, pricingType: type })} className={`rounded-xl border px-3 py-3 text-sm font-semibold ${form.pricingType === type ? "border-orange-500 bg-orange-50 text-orange-700" : "border-slate-200 text-slate-600"}`}>
+                    {type === "FIXED" ? "Fixed service" : "Inspection / quotation"}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <button type="submit" disabled={submitting} className="mt-6 w-full rounded-xl bg-[#800000] px-4 py-3 font-bold text-white disabled:opacity-60">
+              {submitting ? "Submitting..." : "Submit booking request"}
+            </button>
+          </form>
+        </div>
+      )}
+    </main>
   );
 }

@@ -8,7 +8,7 @@ import { getOrCreateUserProfile } from "../../lib/profile";
 import { getCurrentUser, signInWithEmail, signInWithGoogle, signUpWithEmail, subscribeToAuthState } from "../../lib/supabaseAuth";
 import { getRoleFromProfile, getVendorApplicationForUser } from "../../lib/roleAccess";
 
-const BOOKING_RETURN_PATHS = new Set(["/services", "/pujakits", "/panditbooking", "/eventspage"]);
+const BOOKING_RETURN_PATHS = new Set(["/search", "/bookingspage"]);
 
 async function getPostLoginPath(user, profile, returnTo) {
   const role = getRoleFromProfile(profile);
