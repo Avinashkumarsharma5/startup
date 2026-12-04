@@ -1,22 +1,26 @@
 # Known Limitations
 
-## External integrations
+## External integrations and deployment
 
-- Razorpay credentials are not configured in the repository
-- Supabase migrations have not been applied from this environment without production database credentials
-- Supabase Edge Functions have not been deployed from this environment without credentials
-- Webhook delivery and real payment capture cannot be tested locally
+- Hosted Supabase migration state is unknown; migrations and functions have not been deployed from this environment.
+- Razorpay credentials, signed test events and a verified test checkout are unavailable. Payment code is not production-validated.
+- Payout status is ledger-only; no payout processor or settlement reconciliation is integrated.
+- No SMS/email notification provider is configured.
+- The PWA manifest/service worker exists, but browser install/offline behavior has not been tested.
 
-## Product limitations
+## Product and data
 
-- Worker discovery is available if approved, available Supabase profiles exist
-- Admin assignment UI requires real approved worker data
-- Payout status is ledger-only until an external payout processor is integrated
-- No SMS or email notification provider is configured
-- Ratings/reviews UI and seed reviews are not fabricated
-- Support tickets remain application/database dependent until a support table workflow is deployed
-- Exact geographic districts/blocks are operational data, not a bundled authoritative location dataset
+- Jharkhand state/district records are seeded; authoritative block, panchayat and village data is not included.
+- Contractor/team membership and workforce scheduling workflows are not implemented.
+- Matching suggestions require realistic, approved provider/location data and have not been tested on hosted data.
+- Services discovery is not fully DB-first.
+- Support requires the new migration and role-based testing. Attachments, agent notifications, status audit history and retention automation are absent.
+- Reviews can be submitted for completed bookings; moderation and abuse operations are not included.
+- The existing booking states have not been expanded to the full target lifecycle, and dispute/refund workflows are incomplete.
+- GST invoicing, provider KYC, admin MFA, general rate limiting, DPDP retention/deletion automation and legal review remain launch requirements.
+- Legacy shop/Puja Kits code remains separate and is not an online-paid marketplace checkout.
 
-## Data migration
+## Validation
 
-Existing old content and public assets were removed from the working product. Historical data is not exported or migrated without database backup and explicit production review.
+- The Vite production build passes. No automated test suite is configured.
+- SQL, RLS, Edge Function, Razorpay, browser-install and production-deployment behavior remain unverified; see `TESTING_REPORT.md`.

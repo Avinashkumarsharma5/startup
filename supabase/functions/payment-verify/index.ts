@@ -18,6 +18,15 @@ async function hmacSha256Hex(secret: string, payload: string) {
   return Array.from(new Uint8Array(signature)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function equalHexValues(left: string, right: string) {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
@@ -46,12 +55,12 @@ Deno.serve(async (request) => {
     }
 
     const expected = await hmacSha256Hex(razorpayKeySecret, `${gatewayOrderId}|${gatewayPaymentId}`);
-    if (expected !== gatewaySignature) throw new Error("Payment signature verification failed.");
+    if (!equalHexValues(expected, gatewaySignature)) throw new Error("Payment signature verification failed.");
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
     const { data: quote, error: quoteError } = await adminClient
       .from("booking_quotations")
-      .select("id,booking_id,amount,status")
+      .select("id,booking_id,provider_id,amount,status")
       .eq("id", quoteId)
       .eq("booking_id", bookingId)
       .maybeSingle();
@@ -60,13 +69,33 @@ Deno.serve(async (request) => {
 
     const { data: booking, error: bookingError } = await adminClient
       .from("bookings")
-      .select("id,customer_id,total_amount,payment_status")
+      .select("id,customer_id,provider_id,total_amount,payment_status")
       .eq("id", bookingId)
       .maybeSingle();
     if (bookingError) throw bookingError;
     if (!booking || booking.customer_id !== authData.user.id) throw new Error("Payment access denied.");
-    if (booking.payment_status === "PAID") throw new Error("This booking is already paid.");
+    if (!booking.provider_id || quote.provider_id !== booking.provider_id) {
+      throw new Error("The approved quotation does not belong to the assigned provider.");
+    }
     if (Number(booking.total_amount) !== Number(quote.amount)) throw new Error("Quotation amount mismatch.");
+
+    const { data: paymentOrder, error: paymentOrderError } = await adminClient
+      .from("payment_orders")
+      .select("booking_id,quotation_id,customer_id,amount,currency,status")
+      .eq("gateway_order_id", gatewayOrderId)
+      .maybeSingle();
+    if (paymentOrderError) throw paymentOrderError;
+    if (
+      !paymentOrder
+      || paymentOrder.booking_id !== bookingId
+      || paymentOrder.quotation_id !== quoteId
+      || paymentOrder.customer_id !== authData.user.id
+      || Number(paymentOrder.amount) !== Number(quote.amount)
+      || paymentOrder.currency !== "INR"
+      || !["CREATED", "PAID"].includes(paymentOrder.status)
+    ) {
+      throw new Error("Payment order does not match this booking and approved quotation.");
+    }
 
     const gatewayResponse = await fetch(`https://api.razorpay.com/v1/payments/${gatewayPaymentId}`, {
       headers: { "Authorization": `Basic ${btoa(`${razorpayKeyId}:${razorpayKeySecret}`)}` },
@@ -89,7 +118,7 @@ Deno.serve(async (request) => {
     });
     if (rpcError) throw rpcError;
 
-    await adminClient.from("payment_events").insert({
+    const { error: eventInsertError } = await adminClient.from("payment_events").insert({
       booking_id: bookingId,
       provider: "RAZORPAY",
       event_type: "PAYMENT_VERIFIED",
@@ -98,6 +127,7 @@ Deno.serve(async (request) => {
       amount: Number(quote.amount),
       payload: { customer_id: authData.user.id, gateway_status: gatewayPayment.status },
     });
+    if (eventInsertError) console.error("Payment was recorded, but its audit event could not be saved:", eventInsertError);
 
     return new Response(JSON.stringify({ verified: true, booking_id: bookingId }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

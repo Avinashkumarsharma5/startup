@@ -37,7 +37,7 @@ export async function startBookingPayment({ bookingId, quotationId }) {
       order_id: data.order_id,
       amount: data.amount,
       currency: data.currency,
-      name: "NEW MARKETPLACE NAME",
+      name: "Sanskaraa Services",
       description: "Local services booking",
       prefill: {},
       theme: { color: "#800000" },

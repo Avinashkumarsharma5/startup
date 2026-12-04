@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
 import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
+import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
 
 const WORKER_TYPES = [
   "electrician", "plumber", "painter", "carpenter", "rajmistri",
@@ -25,7 +26,7 @@ export default function SearchPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     date: "", time: "", address: "", city: "Ranchi", state: "Jharkhand",
-    pincode: "", district: "Ranchi", block: "", panchayat: "", village: "", ward: "",
+    pincode: "", district: "", locationId: "", block: "", panchayat: "", village: "", ward: "",
     problem: "", pricingType: "FIXED",
   });
 
@@ -78,8 +79,8 @@ export default function SearchPage() {
 
   const submitBooking = async (event) => {
     event.preventDefault();
-    if (!form.address.trim() || !form.problem.trim() || !form.date) {
-      toast.error("Please add the work, address and preferred date.");
+    if (!form.address.trim() || !form.problem.trim() || !form.date || !form.district.trim()) {
+      toast.error("Please add the work, address, district and preferred date.");
       return;
     }
     setSubmitting(true);
@@ -97,6 +98,7 @@ export default function SearchPage() {
         state: form.state,
         pincode: form.pincode,
         district: form.district,
+        locationId: form.locationId,
         block: form.block,
         panchayat: form.panchayat,
         village: form.village,
@@ -209,7 +211,11 @@ export default function SearchPage() {
               <input value={form.pincode} onChange={(event) => setForm({ ...form, pincode: event.target.value })} placeholder="PIN code" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <input value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} placeholder="District" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <JharkhandDistrictField
+                district={form.district}
+                locationId={form.locationId}
+                onChange={({ district, locationId }) => setForm((current) => ({ ...current, district, locationId }))}
+              />
               <input value={form.block} onChange={(event) => setForm({ ...form, block: event.target.value })} placeholder="Block" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
               <input value={form.panchayat} onChange={(event) => setForm({ ...form, panchayat: event.target.value })} placeholder="Panchayat" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
               <input value={form.village} onChange={(event) => setForm({ ...form, village: event.target.value })} placeholder="Village / City" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />

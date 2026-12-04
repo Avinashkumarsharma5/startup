@@ -1,4 +1,4 @@
-# NEW MARKETPLACE NAME
+# Sanskaraa Services
 
 ## Overview
 
@@ -12,12 +12,16 @@ The platform uses React/Vite, Supabase Auth/Postgres/Storage/Realtime, Supabase 
 - Individual worker and contractor onboarding
 - Admin review and approval of worker applications
 - Admin-approved worker assignment
+- Location-aware provider suggestions with admin-controlled assignment
 - Fixed-price and inspection/quotation booking modes
 - Customer quotation approval/rejection
-- Verified Razorpay checkout and webhook flow
+- Razorpay order binding, server-side checkout verification and idempotent webhook handling (not yet production-validated)
 - Worker and contractor dashboards
 - Booking status transitions and live location sharing
 - Pandit Ji service discovery and booking
+- Completed-booking review submission
+- Supabase-backed support tickets and operations queue
+- Installable PWA foundation with static app-shell caching
 - Notifications, leads, customer profile and admin dashboards
 - Payout ledger with server-calculated 15% platform commission
 
@@ -52,6 +56,8 @@ npx supabase secrets set RAZORPAY_KEY_SECRET=YOUR_RAZORPAY_KEY_SECRET
 npx supabase secrets set RAZORPAY_WEBHOOK_SECRET=YOUR_RAZORPAY_WEBHOOK_SECRET
 ```
 
+The repository currently includes migrations through `20261203000500_matching_data_minimization.sql`. Review the migration inventory, apply to staging first, and verify migration/RLS/function behavior before production. Hosted migration state is not known.
+
 Configure the Razorpay webhook URL:
 
 `https://YOUR_PROJECT_REF.supabase.co/functions/v1/payment-webhook`
@@ -60,7 +66,7 @@ Configure the Razorpay webhook URL:
 
 The Vite app is compatible with Vercel. Set the two `VITE_SUPABASE_*` variables in the Vercel project and deploy the `feature/local-services-marketplace` branch.
 
-Razorpay live credentials and a verified production Razorpay account are external requirements.
+Razorpay credentials and a verified production Razorpay account are external requirements. The current payment changes have not been exercised against a Razorpay test account; do not enable live payments until the launch checklist is complete.
 
 ## Security notes
 

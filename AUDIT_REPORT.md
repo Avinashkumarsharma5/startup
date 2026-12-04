@@ -38,3 +38,15 @@
 - Configure Razorpay webhook
 - Add or verify a real payout processor
 - Run hosted RLS and end-to-end test accounts
+
+## Status after the latest implementation pass
+
+- Added Jharkhand state/district master data and selector integration; authoritative block/panchayat/village records are still required.
+- Bound payment records to persisted Razorpay orders, customers, assigned providers and approved quotations; added duplicate webhook event protection.
+- Added operations matching suggestions with manual assignment retained and minimized the RPC response to display-only provider fields.
+- Added customer review submission, database-backed customer support tickets and an operations support queue.
+- Added a PWA manifest, app icon and static same-origin service-worker caching.
+- Updated migration, testing, security and launch documentation to distinguish implemented source code from verified deployments.
+- `npm run build` passes. Database migrations, Edge Functions, Razorpay transactions, RLS behavior and PWA installation have not been tested against live/staging services.
+
+The product is not production-complete: contractor/team workflows, lower-level locality data, full booking lifecycle, real payout processing, refunds/disputes, MFA, general rate limiting, legal/privacy operations, and automated tests remain open.

@@ -134,7 +134,7 @@ export default function Navbar({ onMicClick }) {
             </div>
             <div className="min-w-0 leading-tight">
               <p className="truncate text-[13px] font-extrabold tracking-tight text-[#7A1A1A] sm:text-base">
-                NEW MARKETPLACE NAME
+                Sanskaraa Services
               </p>
               <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-orange-600 sm:text-[10px]">
                 Powered by Sanskaraa

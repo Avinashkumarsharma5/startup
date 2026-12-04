@@ -37,7 +37,7 @@ export default function EnhancedHome() {
   return (
     <>
       <Helmet>
-        <title>NEW MARKETPLACE NAME - Trusted Local Workers Powered by Sanskaraa</title>
+        <title>Sanskaraa Services - Trusted Local Workers Powered by Sanskaraa</title>
         <meta name="description" content="Find verified electricians, plumbers, painters, carpenters, Rajmistri, labour teams and contractors in Jharkhand." />
       </Helmet>
       <main className="min-h-screen bg-[#FFF9F2] pb-24 pt-20">

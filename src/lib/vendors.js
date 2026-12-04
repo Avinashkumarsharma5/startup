@@ -8,6 +8,7 @@ function toApplication(row) {
   return {
     ...row, userId: row.user_id, name: row.applicant_name || row.business_name,
     businessName: row.business_name, vendorType: row.vendor_type, location: row.location_text,
+    locationId: row.location_id || "",
     accountType: row.account_type || "INDIVIDUAL", teamSize: row.team_size || 1,
     teamMembers: Array.isArray(row.team_members) ? row.team_members.join(", ") : "",
     serviceArea: row.service_area || row.location_text || "", isAvailable: row.is_available !== false,
@@ -53,6 +54,7 @@ export async function createVendorApplication(values, filesMeta = {}) {
     bank_name: values.ifscBankName || null,
     gst_number: values.gst || null,
     district: values.district || null,
+    ...(values.locationId ? { location_id: values.locationId } : {}),
     block: values.block || null,
     panchayat: values.panchayat || null,
     village: values.village || null,

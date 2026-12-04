@@ -19,12 +19,13 @@ import VendorRegistration from "./components/layout/VendorRegistration";
 import SanskaraaNotifications from "./pages/Notification";
 import ForgetPassword from "./pages/ForgetPassword";
 import ResetPassword from "./pages/ResetPassword";
-import ContactPage from "./components/layout/ContactPage";
+import SupportCenter from "./pages/SupportCenter";
 import SanskaraaLoader from "./components/layout/SanskaraaLoader";
 import AdminLeads from "./pages/AdminLeads";
 import AdminVendors from "./pages/AdminVendors";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
+import AdminSupport from "./pages/AdminSupport";
 import { getOrCreateUserProfile } from "./lib/profile";
 import { subscribeToAuthState } from "./lib/supabaseAuth";
 import { isSupabaseConfigured } from "./lib/supabase";
@@ -226,6 +227,7 @@ export default function App() {
           <Route path="/admin/leads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/dashboard" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute allowRoles={[ROLE.SUPER_ADMIN]}><AdminUsers /></ProtectedRoute>} />
+          <Route path="/admin/support" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminSupport /></ProtectedRoute>} />
           <Route path="/AdminLeads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/vendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
           <Route path="/AdminVendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
@@ -234,9 +236,9 @@ export default function App() {
             path="/service-provider/profile"
             element={<ProtectedRoute allowRoles={[ROLE.VENDOR, ROLE.PANDIT]} requireVendorApproved><ServiceProviderProfile /></ProtectedRoute>}
           />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/contactpage" element={<ContactPage />} />
-          <Route path="/ContactPage" element={<ContactPage />} />
+          <Route path="/contact" element={<SupportCenter />} />
+          <Route path="/contactpage" element={<SupportCenter />} />
+          <Route path="/ContactPage" element={<SupportCenter />} />
           <Route
             path="/vendor-registration"
             element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR]}><VendorRegistration /></ProtectedRoute>}

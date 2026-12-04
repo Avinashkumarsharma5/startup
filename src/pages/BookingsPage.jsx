@@ -12,6 +12,7 @@ import {
 } from "../lib/bookings";
 import { subscribeToBookingLocation } from "../lib/liveLocations";
 import { startBookingPayment } from "../lib/payments";
+import { fetchReviewsForBookings, submitBookingReview } from "../lib/reviews";
 
 function statusTone(status) {
   if (["Completed"].includes(status)) return "bg-emerald-100 text-emerald-800";
@@ -46,6 +47,11 @@ export default function BookingsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [editing, setEditing] = useState(null);
+  const [reviews, setReviews] = useState({});
+  const [reviewingId, setReviewingId] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   useEffect(() => {
     let stopBookings;
@@ -63,6 +69,13 @@ export default function BookingsPage() {
         async (rows) => {
           if (!active) return;
           setBookings(rows);
+          try {
+            const reviewRows = await fetchReviewsForBookings(rows.map((booking) => booking.id));
+            if (active) setReviews(Object.fromEntries(reviewRows.map((review) => [review.booking_id, review])));
+          } catch (error) {
+            console.error("Could not load booking reviews:", error);
+            if (active) toast.error("Booking reviews could not be loaded.");
+          }
           const entries = await Promise.all(rows.map(async (booking) => {
             try {
               return [booking.id, await fetchBookingQuotations(booking.id)];
@@ -117,6 +130,28 @@ export default function BookingsPage() {
       toast.success(approved ? "Quotation approved." : "Quotation rejected.");
     } catch (error) {
       toast.error(error.message || "Quotation could not be updated.");
+    }
+  };
+
+  const saveReview = async (booking) => {
+    setReviewSubmitting(true);
+    try {
+      const review = await submitBookingReview({
+        bookingId: booking.id,
+        providerId: booking.providerId,
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      setReviews((current) => ({ ...current, [booking.id]: review }));
+      setReviewingId("");
+      setReviewComment("");
+      setReviewRating(5);
+      toast.success("Thank you. Your review was submitted.");
+    } catch (error) {
+      console.error("Review submission failed:", error);
+      toast.error(error.message || "Review could not be submitted.");
+    } finally {
+      setReviewSubmitting(false);
     }
   };
 
@@ -214,6 +249,38 @@ export default function BookingsPage() {
                       </div>
                     ))}
                   </div>
+                )}
+
+                {booking.status === "Completed" && booking.providerId && (
+                  <section className="mt-4 rounded-xl border border-orange-100 bg-orange-50 p-4">
+                    {reviews[booking.id] ? (
+                      <>
+                        <p className="font-semibold text-slate-800">Your review · {reviews[booking.id].rating} / 5</p>
+                        {reviews[booking.id].comment && <p className="mt-1 text-sm text-slate-600">{reviews[booking.id].comment}</p>}
+                      </>
+                    ) : reviewingId === booking.id ? (
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700">
+                          Rating
+                          <select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))} className="mt-2 block rounded-lg border border-slate-300 bg-white px-3 py-2">
+                            {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}
+                          </select>
+                        </label>
+                        <label className="mt-3 block text-sm font-semibold text-slate-700">
+                          Comment (optional)
+                          <textarea maxLength={2000} rows="3" value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                        </label>
+                        <div className="mt-3 flex gap-2">
+                          <button type="button" disabled={reviewSubmitting} onClick={() => void saveReview(booking)} className="rounded-lg bg-[#800000] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">{reviewSubmitting ? "Submitting..." : "Submit review"}</button>
+                          <button type="button" disabled={reviewSubmitting} onClick={() => setReviewingId("")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => { setReviewingId(booking.id); setReviewRating(5); setReviewComment(""); }} className="rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-semibold text-[#800000]">
+                        Rate this completed service
+                      </button>
+                    )}
+                  </section>
                 )}
 
                 {booking.status === "Pending" && (

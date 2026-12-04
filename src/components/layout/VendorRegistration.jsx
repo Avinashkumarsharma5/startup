@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { requireSupabase } from "../../lib/supabase";
 import { getCurrentUser } from "../../lib/supabaseAuth";
 import { createVendorApplication, findExistingVendorApplicationForUser } from "../../lib/vendors";
+import JharkhandDistrictField from "../locations/JharkhandDistrictField";
 
 function readVendorDraft(key) {
   try {
@@ -195,6 +196,7 @@ export default function VendorRegistration() {
     serviceArea: String(savedDraft?.serviceArea ?? application?.serviceArea ?? ""),
     isAvailable: savedDraft?.isAvailable ?? application?.isAvailable ?? true,
     district: String(savedDraft?.district ?? application?.district ?? ""),
+    locationId: String(savedDraft?.locationId ?? application?.locationId ?? ""),
     block: String(savedDraft?.block ?? application?.block ?? ""),
     panchayat: String(savedDraft?.panchayat ?? application?.panchayat ?? ""),
     village: String(savedDraft?.village ?? application?.village ?? ""),
@@ -408,6 +410,7 @@ export default function VendorRegistration() {
         serviceArea: values.serviceArea,
         isAvailable: values.isAvailable,
         district: values.district,
+        locationId: values.locationId,
         block: values.block,
         panchayat: values.panchayat,
         village: values.village,
@@ -639,7 +642,15 @@ export default function VendorRegistration() {
                             <ErrorMessage name="location" component="div" className="text-red-500 text-sm mt-1" />
                           </div>
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <Field name="district" placeholder="District" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
+                            <JharkhandDistrictField
+                              district={values.district}
+                              locationId={values.locationId}
+                              onChange={({ district, locationId }) => {
+                                setFieldValue("district", district);
+                                setFieldValue("locationId", locationId);
+                              }}
+                              className="text-gray-700"
+                            />
                             <Field name="block" placeholder="Block" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
                             <Field name="panchayat" placeholder="Panchayat" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
                             <Field name="village" placeholder="Village / City" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />

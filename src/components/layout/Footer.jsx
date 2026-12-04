@@ -34,7 +34,7 @@ export default function Footer() {
               className="h-11 w-11 drop-shadow-[0_0_8px_rgba(255,215,0,0.45)]"
             />
             <div>
-              <h2 className="text-xl font-bold tracking-wide">NEW MARKETPLACE NAME</h2>
+              <h2 className="text-xl font-bold tracking-wide">Sanskaraa Services</h2>
               <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFD700]/70">Powered by Sanskaraa</p>
             </div>
           </div>

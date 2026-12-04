@@ -67,6 +67,7 @@ export async function saveUserBooking(booking) {
     state: booking.state || null,
     pincode: booking.pincode || null,
     district: booking.district || null,
+    ...(booking.locationId ? { location_id: booking.locationId } : {}),
     block: booking.block || null,
     panchayat: booking.panchayat || null,
     village: booking.village || null,

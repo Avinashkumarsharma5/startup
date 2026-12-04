@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
 import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
+import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
 
 export default function PanditBooking() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export default function PanditBooking() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     date: "", time: "", address: "", city: "", state: "Jharkhand", pincode: "",
-    district: "", block: "", panchayat: "", village: "", ward: "", ritual: "",
+    district: "", locationId: "", block: "", panchayat: "", village: "", ward: "", ritual: "",
   });
 
   useEffect(() => {
@@ -50,8 +51,8 @@ export default function PanditBooking() {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!form.address.trim() || !form.date || !form.ritual.trim()) {
-      toast.error("Add the ritual, date and full address.");
+    if (!form.address.trim() || !form.date || !form.ritual.trim() || !form.district.trim()) {
+      toast.error("Add the ritual, date, district and full address.");
       return;
     }
     setSubmitting(true);
@@ -69,6 +70,7 @@ export default function PanditBooking() {
         state: form.state,
         pincode: form.pincode,
         district: form.district,
+        locationId: form.locationId,
         block: form.block,
         panchayat: form.panchayat,
         village: form.village,
@@ -147,7 +149,11 @@ export default function PanditBooking() {
             <textarea required rows="2" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} placeholder="Full address" className="mt-4 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} placeholder="City" className="rounded-xl border border-slate-200 px-3 py-2.5" />
-              <input value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} placeholder="District" className="rounded-xl border border-slate-200 px-3 py-2.5" />
+              <JharkhandDistrictField
+                district={form.district}
+                locationId={form.locationId}
+                onChange={({ district, locationId }) => setForm((current) => ({ ...current, district, locationId }))}
+              />
               <input value={form.pincode} onChange={(event) => setForm({ ...form, pincode: event.target.value })} placeholder="PIN code" className="rounded-xl border border-slate-200 px-3 py-2.5" />
             </div>
             <button type="submit" disabled={submitting} className="mt-5 w-full rounded-xl bg-[#800000] px-4 py-3 font-bold text-white disabled:opacity-60">{submitting ? "Submitting..." : "Submit request"}</button>

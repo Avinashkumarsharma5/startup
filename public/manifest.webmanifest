@@ -1,0 +1,18 @@
+{
+  "name": "Sanskaraa Services",
+  "short_name": "Sanskaraa",
+  "description": "Find trusted local service providers in Jharkhand.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff9f2",
+  "theme_color": "#7a1a1a",
+  "icons": [
+    {
+      "src": "/images/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

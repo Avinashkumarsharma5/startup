@@ -14,3 +14,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </HelmetProvider>
   </React.StrictMode>
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/service-worker.js")
+    .catch((error) => console.error("PWA service worker registration failed:", error));
+}

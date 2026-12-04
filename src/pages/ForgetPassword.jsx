@@ -80,7 +80,7 @@ export default function ForgetPassword() {
                         alt="Sanskaraa"
                         className="w-14 h-14 object-contain mb-2"
                     />
-                    <h1 className="text-2xl font-bold text-[#5C3A21]">NEW MARKETPLACE NAME</h1>
+                    <h1 className="text-2xl font-bold text-[#5C3A21]">Sanskaraa Services</h1>
                     <p className="text-sm italic text-[#8B4513]/70">Powered by Sanskaraa</p>
                 </div>
 

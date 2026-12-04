@@ -3,6 +3,7 @@ import {
   BarChart3,
   Bell,
   CalendarCheck,
+  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -70,6 +71,7 @@ export default function AdminDashboard() {
   const links = [
     { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
     { label: "Leads", path: "/admin/leads", icon: Users },
+    { label: "Support Queue", path: "/admin/support", icon: Headphones },
     ...(["ADMIN", "SUPER_ADMIN"].includes(role) ? [
       { label: "Vendor Approvals", path: "/admin/vendors", icon: Store },
       { label: "Analytics", path: "/admin/analytics", icon: BarChart3 },
@@ -153,7 +155,7 @@ export default function AdminDashboard() {
           <div className="mt-8 rounded-2xl border border-[#E8D19B] bg-white p-5">
             <h2 className="mb-4 text-lg font-bold text-[#7A1A1A]">Quick Actions</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[["Manage Leads", "/admin/leads"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
+              {[["Manage Leads", "/admin/leads"], ["Support Queue", "/admin/support"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
             </div>
           </div>
         </div>
@@ -165,15 +167,36 @@ export default function AdminDashboard() {
 function AssignBooking({ booking, providers, onAssigned }) {
   const [providerId, setProviderId] = useState("");
   const [error, setError] = useState("");
+  const [matchingError, setMatchingError] = useState("");
+  const [matches, setMatches] = useState([]);
+  const [matching, setMatching] = useState(true);
   const [busy, setBusy] = useState(false);
-  const normalizedService = String(booking.service || booking.booking_type || "").toLowerCase();
-  const preferredId = booking.preferredWorkerId || booking.preferred_worker_id;
-  const eligibleProviders = (providers || []).filter((provider) => {
-    if (preferredId) return provider.user_id === preferredId;
-    return !normalizedService || String(provider.vendor_type || "").toLowerCase().includes(normalizedService.replaceAll(" ", "_"))
-      || normalizedService.includes(String(provider.vendor_type || "").toLowerCase());
-  });
-  const choices = eligibleProviders.length ? eligibleProviders : providers || [];
+
+  useEffect(() => {
+    let active = true;
+    setMatching(true);
+    setMatchingError("");
+    Promise.resolve()
+      .then(() => requireSupabase().rpc("match_booking_workers", { p_booking_id: booking.id }))
+      .then(({ data, error: matchError }) => {
+        if (matchError) throw matchError;
+        if (active) setMatches(data || []);
+      })
+      .catch((cause) => {
+        console.error("Automatic booking matches could not be loaded:", cause);
+        if (active) {
+          setMatches([]);
+          setMatchingError("Automatic suggestions unavailable; manual assignment remains available.");
+        }
+      })
+      .finally(() => {
+        if (active) setMatching(false);
+      });
+    return () => { active = false; };
+  }, [booking.id]);
+
+  const matchedIds = new Set(matches.map((provider) => provider.user_id));
+  const otherProviders = (providers || []).filter((provider) => !matchedIds.has(provider.user_id));
   const assign = async () => {
     if (!providerId) return;
     setBusy(true); setError("");
@@ -186,7 +209,22 @@ function AssignBooking({ booking, providers, onAssigned }) {
       setError(cause.message || "Could not assign provider.");
     } finally { setBusy(false); }
   };
-  return <div className="flex flex-wrap items-center gap-2"><select aria-label="Choose an eligible provider" value={providerId} onChange={(event) => setProviderId(event.target.value)} className="max-w-48 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option value="">Assign provider</option>{choices.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}</select><button disabled={!providerId || busy} onClick={() => void assign()} className="rounded-lg bg-[#800000] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Assigning…" : "Assign"}</button>{error && <span role="alert" className="w-full text-xs text-red-700">{error}</span>}</div>;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select aria-label="Choose an eligible provider" value={providerId} onChange={(event) => setProviderId(event.target.value)} className="max-w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+        <option value="">{matching ? "Finding matches..." : "Assign provider"}</option>
+        {matches.length > 0 && <optgroup label="Automatic matches">
+          {matches.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
+        </optgroup>}
+        {otherProviders.length > 0 && <optgroup label={matches.length ? "Manual override" : "Available providers"}>
+          {otherProviders.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
+        </optgroup>}
+      </select>
+      <button disabled={!providerId || busy} onClick={() => void assign()} className="rounded-lg bg-[#800000] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Assigning…" : "Assign"}</button>
+      {matchingError && <span role="status" className="w-full text-xs text-amber-800">{matchingError}</span>}
+      {error && <span role="alert" className="w-full text-xs text-red-700">{error}</span>}
+    </div>
+  );
 }
 
 function DashboardList({ title, icon: Icon, rows, empty, render }) {
