@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MapPin, Search, ShieldCheck, Briefcase, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
@@ -22,50 +22,77 @@ export default function SearchPage() {
   const [query, setQuery] = useState(initialQuery);
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchError, setSearchError] = useState("");
   const [selectedWorker, setSelectedWorker] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
+  const [searchLocation, setSearchLocation] = useState({
+    district: "", locationId: "", block: "", panchayat: "", village: "",
+    latitude: null, longitude: null, maxDistanceKm: "50",
+  });
   const [form, setForm] = useState({
     date: "", time: "", address: "", city: "Ranchi", state: "Jharkhand",
     pincode: "", district: "", locationId: "", block: "", panchayat: "", village: "", ward: "",
-    problem: "", pricingType: "FIXED",
+    latitude: null, longitude: null, problem: "", pricingType: "FIXED",
   });
 
   useEffect(() => {
     let active = true;
-    const loadWorkers = async () => {
+    const timer = window.setTimeout(async () => {
       try {
         setLoading(true);
-        const { data, error } = await requireSupabase()
-          .from("vendor_profiles")
-          .select("user_id,business_name,vendor_type,description,phone,address,city,state,pincode,service_area,account_type,team_size,is_available")
-          .eq("verification_status", "APPROVED")
-          .eq("is_available", true)
-          .order("business_name");
+        setSearchError("");
+        const { data, error } = await requireSupabase().rpc("search_available_workers", {
+          p_service_query: query.trim() || null,
+          p_district: searchLocation.district || null,
+          p_location_id: searchLocation.locationId || null,
+          p_block: searchLocation.block.trim() || null,
+          p_panchayat: searchLocation.panchayat.trim() || null,
+          p_village: searchLocation.village.trim() || null,
+          p_latitude: searchLocation.latitude,
+          p_longitude: searchLocation.longitude,
+          p_max_distance_km: Number(searchLocation.maxDistanceKm),
+        });
         if (error) throw error;
         if (active) setWorkers(data || []);
       } catch (error) {
         console.error("Unable to load workers:", error);
-        toast.error(error.message || "Verified workers could not be loaded.");
+        if (active) {
+          setWorkers([]);
+          setSearchError(error.message || "Verified workers could not be loaded.");
+        }
       } finally {
         if (active) setLoading(false);
       }
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
     };
-    void loadWorkers();
-    return () => { active = false; };
-  }, []);
+  }, [query, searchLocation]);
 
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return workers;
-    return workers.filter((worker) => [
-      worker.business_name,
-      worker.vendor_type,
-      worker.description,
-      worker.city,
-      worker.state,
-      worker.service_area,
-    ].some((value) => String(value || "").toLowerCase().includes(normalized)));
-  }, [query, workers]);
+  const results = workers;
+
+  const useMyLocation = (onCoordinates) => {
+    if (!navigator.geolocation) {
+      setLocationError("This browser does not support location access.");
+      return;
+    }
+    setLocationError("");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        onCoordinates(coords.latitude, coords.longitude);
+        setLocating(false);
+      },
+      (error) => {
+        setLocationError(error.message || "Location access was not available.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
+    );
+  };
 
   const openBooking = (worker) => {
     setSelectedWorker(worker);
@@ -74,6 +101,13 @@ export default function SearchPage() {
       city: worker.city || current.city,
       state: worker.state || current.state,
       pincode: worker.pincode || current.pincode,
+      district: searchLocation.district || worker.district || current.district,
+      locationId: searchLocation.locationId || current.locationId,
+      block: searchLocation.block || worker.block || current.block,
+      panchayat: searchLocation.panchayat || worker.panchayat || current.panchayat,
+      village: searchLocation.village || worker.village || current.village,
+      latitude: searchLocation.latitude,
+      longitude: searchLocation.longitude,
     }));
   };
 
@@ -94,6 +128,8 @@ export default function SearchPage() {
         date: form.date,
         time: form.time,
         address: form.address,
+        latitude: form.latitude,
+        longitude: form.longitude,
         city: form.city,
         state: form.state,
         pincode: form.pincode,
@@ -109,7 +145,7 @@ export default function SearchPage() {
         totalAmount: 0,
       });
       setSelectedWorker(null);
-      toast.success("Booking request submitted. The admin will match and approve a worker.");
+      toast.success("Booking request submitted. An eligible provider may be assigned automatically; an admin can review or reassign it.");
     } catch (error) {
       console.error("Booking submission failed:", error);
       toast.error(error.message || "Booking could not be submitted.");
@@ -123,7 +159,7 @@ export default function SearchPage() {
       <div className="mx-auto max-w-5xl">
         <div className="rounded-3xl bg-gradient-to-r from-orange-600 to-amber-500 p-6 text-white shadow-lg sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-100">Verified local services</p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Find a trusted worker near you</h1>
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Find a trusted service provider</h1>
           <div className="mt-5 flex items-center rounded-2xl bg-white px-4 py-3 shadow-sm">
             <Search className="mr-3 h-5 w-5 text-orange-600" />
             <input
@@ -148,12 +184,49 @@ export default function SearchPage() {
           ))}
         </div>
 
+        <section className="mt-4 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-slate-800">Choose your service location</h2>
+              <p className="mt-1 text-xs text-slate-500">District and locality filters are matched against provider service areas.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => useMyLocation((latitude, longitude) => setSearchLocation((current) => ({ ...current, latitude, longitude })))}
+              disabled={locating}
+              className="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#800000] disabled:opacity-60"
+            >
+              {locating ? "Getting location..." : searchLocation.latitude == null ? "Use my location" : "Update my location"}
+            </button>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <JharkhandDistrictField
+              district={searchLocation.district}
+              locationId={searchLocation.locationId}
+              onChange={({ district, locationId }) => setSearchLocation((current) => ({ ...current, district, locationId }))}
+            />
+            <input value={searchLocation.block} onChange={(event) => setSearchLocation((current) => ({ ...current, block: event.target.value }))} placeholder="Block" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <input value={searchLocation.panchayat} onChange={(event) => setSearchLocation((current) => ({ ...current, panchayat: event.target.value }))} placeholder="Panchayat" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <input value={searchLocation.village} onChange={(event) => setSearchLocation((current) => ({ ...current, village: event.target.value }))} placeholder="Village / city" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <label className="text-xs font-semibold text-slate-600">
+              Max search distance
+              <select value={searchLocation.maxDistanceKm} onChange={(event) => setSearchLocation((current) => ({ ...current, maxDistanceKm: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                {[5, 10, 25, 50, 100].map((distance) => <option key={distance} value={distance}>{distance} km</option>)}
+              </select>
+            </label>
+          </div>
+          {searchLocation.latitude != null && <p className="mt-2 text-xs text-emerald-700">Nearby search is active. Results must be inside the provider's declared service radius and your selected distance.</p>}
+          {locationError && <p role="status" className="mt-2 text-xs text-amber-800">{locationError}</p>}
+        </section>
+
+        {searchError && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Worker search is temporarily unavailable: {searchError}</p>}
+
         {loading ? (
           <p className="mt-10 text-center text-sm text-slate-500">Loading verified workers...</p>
         ) : results.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-orange-200 bg-white p-8 text-center">
             <p className="font-semibold text-slate-800">No available workers found</p>
-            <p className="mt-2 text-sm text-slate-500">Try a nearby category or submit a general booking request.</p>
+            <p className="mt-2 text-sm text-slate-500">Try another service or broaden your location filters.</p>
           </div>
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -175,8 +248,9 @@ export default function SearchPage() {
                 <p className="mt-4 line-clamp-2 text-sm text-slate-600">{worker.description || "Skilled local service provider."}</p>
                 <p className="mt-3 flex items-center gap-1 text-sm text-slate-500">
                   <MapPin className="h-4 w-4" />
-                  {[worker.service_area, worker.city, worker.state].filter(Boolean).join(", ") || "Service area not set"}
+                  {[worker.village, worker.panchayat, worker.block, worker.district, worker.service_area, worker.city, worker.state].filter(Boolean).join(", ") || "Service area not set"}
                 </p>
+                {worker.distance_km != null && <p className="mt-2 text-xs font-semibold text-emerald-700">{Number(worker.distance_km).toFixed(1)} km away · inside provider service radius</p>}
                 {worker.account_type === "CONTRACTOR" && (
                   <p className="mt-2 text-xs font-semibold text-slate-600">Team size: {worker.team_size || 1}</p>
                 )}
@@ -196,6 +270,10 @@ export default function SearchPage() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Booking request</p>
                 <h2 className="mt-1 text-xl font-bold text-[#7A1A1A]">{selectedWorker.business_name}</h2>
+              </div>
+              <div className="mt-3 rounded-xl bg-orange-50 p-3 text-xs text-slate-600">
+                {form.latitude != null ? "Your approved location coordinates will be used to check provider coverage for this booking." : "You can optionally share your location to match provider travel coverage more accurately."}
+                {form.latitude == null && <button type="button" onClick={() => useMyLocation((latitude, longitude) => setForm((current) => ({ ...current, latitude, longitude })))} className="ml-2 font-bold text-[#800000]">Use my location</button>}
               </div>
               <button type="button" onClick={() => setSelectedWorker(null)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             </div>

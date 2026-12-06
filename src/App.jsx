@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
@@ -24,6 +24,8 @@ import SanskaraaLoader from "./components/layout/SanskaraaLoader";
 import AdminLeads from "./pages/AdminLeads";
 import AdminVendors from "./pages/AdminVendors";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminBookings from "./pages/AdminBookings";
+const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 import AdminUsers from "./pages/AdminUsers";
 import AdminSupport from "./pages/AdminSupport";
 import { getOrCreateUserProfile } from "./lib/profile";
@@ -226,12 +228,13 @@ export default function App() {
           <Route path="/pandit-booking" element={<PanditBooking />} />
           <Route path="/admin/leads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/dashboard" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/bookings" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminBookings /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute allowRoles={[ROLE.SUPER_ADMIN]}><AdminUsers /></ProtectedRoute>} />
           <Route path="/admin/support" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminSupport /></ProtectedRoute>} />
           <Route path="/AdminLeads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/vendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
           <Route path="/AdminVendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
-          <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminLeads /></ProtectedRoute>} />
+          <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><Suspense fallback={<div className="min-h-screen bg-[#FFF9F2] p-8 text-slate-700">Loading analytics...</div>}><AdminAnalytics /></Suspense></ProtectedRoute>} />
           <Route
             path="/service-provider/profile"
             element={<ProtectedRoute allowRoles={[ROLE.VENDOR, ROLE.PANDIT]} requireVendorApproved><ServiceProviderProfile /></ProtectedRoute>}

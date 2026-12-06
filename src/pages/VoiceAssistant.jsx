@@ -144,7 +144,7 @@ export default function MiniAssistant({ onClose }) {
           <div className="bg-white/20 p-1 rounded-lg">
             <Brain size={16} />
           </div>
-          <span className="font-semibold text-sm">Marketplace Assistant</span>
+          <span className="font-semibold text-sm">Guided Marketplace Help</span>
         </div>
         <div className="flex gap-1">
           <button

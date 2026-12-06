@@ -3,7 +3,7 @@ import { isSupabaseConfigured, requireSupabase } from "./supabase";
 export async function signUpWithEmail({ name, email, password, redirectTo = `${window.location.origin}/auth` }) {
   const client = requireSupabase();
   const { data, error } = await client.auth.signUp({
-    email: email.trim(),
+    email: email.trim().toLowerCase(),
     password,
     options: { emailRedirectTo: redirectTo, data: { name: name.trim() } },
   });
@@ -12,7 +12,7 @@ export async function signUpWithEmail({ name, email, password, redirectTo = `${w
 }
 
 export async function signInWithEmail({ email, password }) {
-  const { data, error } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
+  const { data, error } = await requireSupabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   if (error) throw error;
   return data;
 }
@@ -32,8 +32,37 @@ export async function signOut() {
 }
 
 export async function resetPassword(email, redirectTo = `${window.location.origin}/reset-password`) {
-  const { error } = await requireSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  const { error } = await requireSupabase().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo });
   if (error) throw error;
+}
+
+export function getAuthErrorMessage(error, fallback = "Authentication could not be completed. Please try again.") {
+  const message = String(error?.message || "").toLowerCase();
+  const code = String(error?.code || "").toLowerCase();
+  const status = Number(error?.status);
+
+  if (message.includes("invalid login credentials") || code === "invalid_credentials") {
+    return "Email or password is incorrect.";
+  }
+  if (message.includes("email not confirmed")) {
+    return "Verify your email using the link we sent, then sign in.";
+  }
+  if (message.includes("rate limit") || status === 429) {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  if (message.includes("password") && (message.includes("weak") || message.includes("least"))) {
+    return "Choose a stronger password with at least 8 characters.";
+  }
+  if (message.includes("redirect") && (message.includes("allow") || message.includes("url"))) {
+    return "This password-reset link is not configured for this website. Please contact support.";
+  }
+  if (message.includes("network") || message.includes("fetch")) {
+    return "Could not reach the authentication service. Check your connection and try again.";
+  }
+  if (message.includes("invalid email")) {
+    return "Enter a valid email address.";
+  }
+  return error?.message || fallback;
 }
 
 export async function getCurrentUser() {

@@ -46,6 +46,12 @@ export default function AdminVendors() {
     if (!file?.path) return;
     try {
       const bucket = file.bucket || "vendor-documents";
+      const { error: auditError } = await requireSupabase().rpc("log_vendor_document_access", {
+        p_owner_id: vendor.userId,
+        p_bucket: bucket,
+        p_object_path: file.path,
+      });
+      if (auditError) throw auditError;
       const { data, error } = await requireSupabase().storage.from(bucket).createSignedUrl(file.path, 60);
       if (error) throw error;
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");

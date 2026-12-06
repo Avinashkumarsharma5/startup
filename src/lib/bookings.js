@@ -20,6 +20,8 @@ function toUiBooking(row) {
     date: row.event_date,
     time: row.start_time,
     address: row.address,
+    latitude: row.latitude,
+    longitude: row.longitude,
     status: state.charAt(0) + state.slice(1).toLowerCase().replaceAll("_", " "),
     totalAmount: Number(row.total_amount || 0),
     paymentStatus: row.payment_status,
@@ -56,6 +58,16 @@ export async function saveUserBooking(booking) {
   const serviceId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(booking.serviceId || ""))
     ? booking.serviceId
     : null;
+  const latitude = booking.latitude == null || booking.latitude === "" ? null : Number(booking.latitude);
+  const longitude = booking.longitude == null || booking.longitude === "" ? null : Number(booking.longitude);
+  if ((latitude == null) !== (longitude == null)
+    || (latitude != null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90))
+    || (longitude != null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+    throw new Error("The selected booking location coordinates are invalid.");
+  }
+  const bookingNotes = { ...booking };
+  delete bookingNotes.latitude;
+  delete bookingNotes.longitude;
   const { data, error } = await client.from("bookings").insert({
     customer_id: user.id,
     service_id: serviceId,
@@ -66,6 +78,8 @@ export async function saveUserBooking(booking) {
     city: booking.city || null,
     state: booking.state || null,
     pincode: booking.pincode || null,
+    latitude,
+    longitude,
     district: booking.district || null,
     ...(booking.locationId ? { location_id: booking.locationId } : {}),
     block: booking.block || null,
@@ -74,7 +88,7 @@ export async function saveUserBooking(booking) {
     ward: booking.ward || null,
     preferred_worker_id: booking.preferredWorkerId || null,
     pricing_type: booking.pricingType || "FIXED",
-    notes: JSON.stringify({ ...booking, id: undefined, userId: undefined, status: undefined, totalAmount: undefined }),
+    notes: JSON.stringify({ ...bookingNotes, id: undefined, userId: undefined, status: undefined, totalAmount: undefined }),
     subtotal: amount,
     total_amount: amount,
     booking_status: "PENDING",

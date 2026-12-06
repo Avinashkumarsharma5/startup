@@ -15,7 +15,7 @@ function readVendorDraft(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "null");
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    const { bankAccount: _discardedBankAccount, ...safeDraft } = value;
+    const { bankAccount: _discardedBankAccount, vendorId: _discardedVendorId, ...safeDraft } = value;
     return safeDraft;
   } catch {
     return null;
@@ -24,17 +24,13 @@ function readVendorDraft(key) {
 
 /**
  * Enhanced Vendor Registration (features added):
- * - OTP verification (simulated)
  * - Autosave Draft (localStorage)
  * - Geolocation autofill
  * - Categorized document uploads (profilePhoto, aadhaar, pan, businessProof, portfolio)
  * - Camera capture (mobile)
- * - IFSC mock lookup autofill (bank name)
- * - Duplicate vendor check by phone
- * - Vendor ID generator
+ * - Account-level duplicate application guard
  * - Save & Continue Later
  * - Signature upload
- * - Estimated approval time messaging
  */
 
 export default function VendorRegistration() {
@@ -48,7 +44,6 @@ export default function VendorRegistration() {
   const [application, setApplication] = useState(null);
   const [applicationLoading, setApplicationLoading] = useState(true);
   const [savingDraft, setSavingDraft] = useState(false);
-  const [ifscBankName, setIfscBankName] = useState("");
   const [useLocationLoading, setUseLocationLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const draftKey = `vendorDraft:${currentUser?.id || "guest"}`;
@@ -81,13 +76,6 @@ export default function VendorRegistration() {
 
   const formRefs = [useRef(null), useRef(null), useRef(null)];
 
-  // tiny mock IFSC map (replace with real API)
-  const IFSC_MAP = {
-    "SBIN0000123": { bank: "State Bank of India", branch: "Main Branch" },
-    "HDFC0000456": { bank: "HDFC Bank", branch: "MG Road" },
-    "ICIC0000789": { bank: "ICICI Bank", branch: "Park Street" }
-  };
-
   // translations
   const translations = {
     english: {
@@ -110,7 +98,6 @@ export default function VendorRegistration() {
       success: "Registration Successful!",
       saveDraft: "Save & Continue Later",
       useLocation: "Use My Current Location",
-      vendorIdLabel: "Vendor ID"
     },
     hindi: {
       title: "विक्रेता पंजीकरण",
@@ -132,7 +119,6 @@ export default function VendorRegistration() {
       success: "पंजीकरण सफल!",
       saveDraft: "ड्राफ्ट सहेजें",
       useLocation: "मौजूदा स्थान उपयोग करें",
-      vendorIdLabel: "वेंडर आईडी"
     }
   };
   const t = translations[language];
@@ -189,12 +175,14 @@ export default function VendorRegistration() {
     certifications: String(savedDraft?.certifications ?? application?.certifications ?? ""),
     pricing: String(savedDraft?.pricing ?? application?.pricing ?? ""),
     gst: String(savedDraft?.gst ?? ""),
-    vendorId: String(savedDraft?.vendorId ?? application?.vendorId ?? ""),
     accountType: String(savedDraft?.accountType ?? application?.accountType ?? "INDIVIDUAL"),
     teamSize: String(savedDraft?.teamSize ?? application?.teamSize ?? "1"),
     teamMembers: String(savedDraft?.teamMembers ?? application?.teamMembers ?? ""),
     serviceArea: String(savedDraft?.serviceArea ?? application?.serviceArea ?? ""),
+    serviceRadius: String(savedDraft?.serviceRadius ?? application?.serviceRadius ?? ""),
     isAvailable: savedDraft?.isAvailable ?? application?.isAvailable ?? true,
+    latitude: savedDraft?.latitude ?? application?.latitude ?? "",
+    longitude: savedDraft?.longitude ?? application?.longitude ?? "",
     district: String(savedDraft?.district ?? application?.district ?? ""),
     locationId: String(savedDraft?.locationId ?? application?.locationId ?? ""),
     block: String(savedDraft?.block ?? application?.block ?? ""),
@@ -202,9 +190,6 @@ export default function VendorRegistration() {
     village: String(savedDraft?.village ?? application?.village ?? ""),
     ward: String(savedDraft?.ward ?? application?.ward ?? ""),
   }), [application, currentUser?.email, savedDraft]);
-
-  // small helper to generate Vendor ID
-  const generateVendorId = () => `SKR-VDR-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
 
   // Validation schemas (texts kept simple)
   const validationSchema = [
@@ -221,6 +206,7 @@ export default function VendorRegistration() {
       accountType: Yup.string().oneOf(["INDIVIDUAL", "CONTRACTOR"]).required("Worker type required"),
       teamSize: Yup.number().min(1).max(500).required("Team size required"),
       serviceArea: Yup.string().required("Service area required"),
+      serviceRadius: Yup.number().min(1, "Radius must be at least 1 km").max(500, "Radius cannot exceed 500 km").required("Service radius is required"),
     }),
     Yup.object({
       bankAccount: Yup.string().matches(/^\d{9,18}$/, "Invalid account number").required(t.bankAccount + " required"),
@@ -233,7 +219,7 @@ export default function VendorRegistration() {
   );
   const fieldsByStep = [
     ["name", "phone", "email", "location"],
-    ["vendorType", "services", "experience", "accountType", "teamSize", "serviceArea"],
+    ["vendorType", "services", "experience", "accountType", "teamSize", "serviceArea", "serviceRadius"],
     ["bankAccount", "ifsc"],
   ];
 
@@ -253,11 +239,14 @@ export default function VendorRegistration() {
         alert(`File ${file.name} is too large. Max size is 5MB.`);
         return false;
       }
-      const allowed = key === "profilePhoto" || key === "portfolio"
-        ? ["image/jpeg", "image/png", "image/webp"]
-        : ["application/pdf", "image/jpeg", "image/png"];
-      if (!allowed.includes(file.type)) {
-        alert(`File ${file.name} has an unsupported type.`);
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      const formats = key === "portfolio"
+        ? { "image/jpeg": ["jpg", "jpeg"], "image/png": ["png"], "image/webp": ["webp"], "application/pdf": ["pdf"] }
+        : key === "profilePhoto"
+          ? { "image/jpeg": ["jpg", "jpeg"], "image/png": ["png"] }
+          : { "application/pdf": ["pdf"], "image/jpeg": ["jpg", "jpeg"], "image/png": ["png"] };
+      if (!formats[file.type]?.includes(extension)) {
+        alert(`File ${file.name} has an unsupported type or extension.`);
         return false;
       }
       return true;
@@ -306,14 +295,13 @@ export default function VendorRegistration() {
   // are never stored in browser storage.
   const saveDraft = (values) => {
     setSavingDraft(true);
-    const { bankAccount: _bankAccount, ...safeValues } = values;
+    const { bankAccount: _bankAccount, vendorId: _vendorId, ...safeValues } = values;
     const draft = {
       ...safeValues,
       filesMeta: Object.keys(files).reduce((acc, k) => {
         acc[k] = (files[k] || []).map(f => ({ name: f.name, size: f.size, type: f.type }));
         return acc;
       }, {}),
-      vendorId: values.vendorId || generateVendorId(),
       savedAt: new Date().toISOString()
     };
     try {
@@ -328,33 +316,20 @@ export default function VendorRegistration() {
     }
   };
 
-  // IFSC lookup (mock)
-  const lookupIfsc = (ifsc) => {
-    if (!ifsc) { setIfscBankName(""); return; }
-    const up = ifsc.toUpperCase();
-    if (IFSC_MAP[up]) {
-      setIfscBankName(`${IFSC_MAP[up].bank} — ${IFSC_MAP[up].branch}`);
-    } else {
-      setIfscBankName("");
-    }
-  };
-
   // Geolocation autofill
   const useMyLocation = async (setFieldValue) => {
-    if (!navigator.geolocation) { alert("Geolocation not supported by browser."); return; }
+    if (!navigator.geolocation) { alert("Geolocation is not supported by this browser."); return; }
     setUseLocationLoading(true);
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+    navigator.geolocation.getCurrentPosition((pos) => {
       const { latitude, longitude } = pos.coords;
-      // Try a simple reverse geocode with a public endpoint would be ideal.
-      // For offline/dev: we will fill lat/lng & a placeholder location.
-      const locStr = `Lat:${latitude.toFixed(3)},Lng:${longitude.toFixed(3)}`;
-      setFieldValue("location", locStr);
-      alert("Location filled (lat/lng). Replace with full address using reverse-geocoding API in production.");
+      setFieldValue("latitude", latitude);
+      setFieldValue("longitude", longitude);
+      alert("Service coordinates saved. Please enter your full service address separately.");
       setUseLocationLoading(false);
     }, (err) => {
       alert("Could not access location: " + err.message);
       setUseLocationLoading(false);
-    });
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
   };
 
   // handle final submit
@@ -402,23 +377,24 @@ export default function VendorRegistration() {
         certifications: values.certifications || "",
         pricing: values.pricing || "",
         gst: values.gst || "",
-        vendorId: values.vendorId || application?.vendorId || generateVendorId(),
-        ifscBankName,
         accountType: values.accountType,
         teamSize: values.teamSize,
         teamMembers: values.teamMembers || "",
         serviceArea: values.serviceArea,
+        serviceRadius: values.serviceRadius,
         isAvailable: values.isAvailable,
+        latitude: values.latitude,
+        longitude: values.longitude,
         district: values.district,
         locationId: values.locationId,
         block: values.block,
         panchayat: values.panchayat,
         village: values.village,
         ward: values.ward,
-        estimatedApproval: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
       };
       const filesMeta = { ...(application?.filesMeta || {}) };
       const uploadedFiles = [];
+      let applicationId;
       try {
         for (const [category, selectedFiles] of Object.entries(files)) {
           if (!selectedFiles?.length) continue;
@@ -427,7 +403,7 @@ export default function VendorRegistration() {
           for (const file of selectedFiles) {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
             const uniqueId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-            const path = `${userId}/${applicationValues.vendorId}/${category}-${uniqueId}-${safeName}`;
+            const path = `${userId}/${category}-${uniqueId}-${safeName}`;
             const { error } = await requireSupabase().storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
             if (error) throw error;
             uploadedFiles.push({ bucket, path });
@@ -435,7 +411,7 @@ export default function VendorRegistration() {
           }
         }
 
-        const applicationId = await createVendorApplication(applicationValues, filesMeta);
+        applicationId = await createVendorApplication(applicationValues, filesMeta);
         setApplication({ ...applicationValues, id: applicationId, status: "PENDING" });
       } catch (uploadOrSaveError) {
         await Promise.all(uploadedFiles.map(({ bucket, path }) =>
@@ -453,7 +429,7 @@ export default function VendorRegistration() {
       resetForm();
       setFiles({});
       setPreviewUrls({});
-      toast.success(`Application submitted. Vendor ID: ${applicationValues.vendorId}. Await admin approval.`);
+      toast.success(`Application submitted. Reference: ${applicationId}. Await admin review.`);
     } catch (err) {
       console.error(err);
       toast.error(err.message || "Submission failed. Try again.");
@@ -502,7 +478,7 @@ export default function VendorRegistration() {
     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-center py-12">
       <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, 8, -8, 0] }} transition={{ duration: 0.6, repeat: Infinity, repeatType: "reverse" }} className="text-6xl mb-4">🎉</motion.div>
       <h3 className="text-2xl font-bold text-green-600 mb-4">{t.success}</h3>
-      <p className="text-gray-600">Your registration is under review. Estimated approval within 24–48 hours. We'll contact you soon!</p>
+      <p className="text-gray-600">Your application is under review. Review timing can vary; check your application status for updates.</p>
     </motion.div>
   );
 
@@ -539,7 +515,7 @@ export default function VendorRegistration() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">Vendor application</p>
           <h1 className="mt-2 text-2xl font-bold text-slate-900">{applicationStatus === "APPROVED" ? "You're approved" : applicationStatus === "PENDING" ? "Application under review" : "Account suspended"}</h1>
           <p className="mt-3 text-slate-600">{statusCopy[applicationStatus]}</p>
-          <p className="mt-4 text-sm text-slate-500">Application ID: <span className="font-semibold text-slate-700">{application.vendorId || application.id}</span></p>
+          <p className="mt-4 text-sm text-slate-500">Application reference: <span className="font-semibold text-slate-700">{application.id}</span></p>
           {applicationStatus === "APPROVED" ? (
             <button type="button" onClick={() => navigate("/vendor/dashboard")} className="mt-6 rounded-xl bg-amber-600 px-5 py-3 font-semibold text-white">Open vendor dashboard</button>
           ) : applicationStatus === "SUSPENDED" ? (
@@ -572,10 +548,10 @@ export default function VendorRegistration() {
       <h3 className="text-xl font-bold text-amber-700 border-b pb-2 mb-4 pt-4">3. {t.steps[2]}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <p><strong>{t.bankAccount}:</strong> {values.bankAccount ? `${values.bankAccount.slice(0,4)}...${values.bankAccount.slice(-4)}` : 'N/A'}</p>
-        <p><strong>{t.ifsc}:</strong> {values.ifsc} {ifscBankName && <span className="text-xs text-gray-500"> — {ifscBankName}</span>}</p>
+        <p><strong>{t.ifsc}:</strong> {values.ifsc}</p>
       </div>
       <p><strong>{t.additionalInfo}:</strong> <span className="block mt-1 p-2 bg-gray-100 rounded-lg whitespace-pre-wrap">{values.additionalInfo || 'N/A'}</span></p>
-      <p className="text-sm text-gray-600">Estimated review time: <strong>24–48 hours</strong>. Your Vendor ID will be shared after approval.</p>
+      <p className="text-sm text-gray-600">Your application will be reviewed by operations. Review timing may vary.</p>
     </div>
   );
 
@@ -639,6 +615,9 @@ export default function VendorRegistration() {
                               <Field name="location" placeholder="Enter your city or use location" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
                               <button type="button" onClick={() => useMyLocation(setFieldValue)} className="px-3 py-2 bg-white border rounded-xl" disabled={useLocationLoading}>{useLocationLoading ? "Locating..." : t.useLocation}</button>
                             </div>
+                            <p className="mt-1 text-xs text-gray-500">Coordinates are optional and used to check service coverage. Your browser will request permission.</p>
+                            <Field name="latitude" type="hidden" />
+                            <Field name="longitude" type="hidden" />
                             <ErrorMessage name="location" component="div" className="text-red-500 text-sm mt-1" />
                           </div>
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -713,9 +692,14 @@ export default function VendorRegistration() {
                               <ErrorMessage name="experience" component="div" className="text-red-500 text-sm mt-1" />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-2">Service area / radius</label>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">Service area</label>
                               <Field name="serviceArea" placeholder="Village, block or district" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
                               <ErrorMessage name="serviceArea" component="div" className="text-red-500 text-sm mt-1" />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">Maximum travel radius (km)</label>
+                              <Field name="serviceRadius" type="number" min="1" max="500" step="1" placeholder="e.g. 25" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
+                              <ErrorMessage name="serviceRadius" component="div" className="text-red-500 text-sm mt-1" />
                             </div>
                             <div>
                               <label className="block text-sm font-medium text-gray-700 mb-2">Certifications</label>
@@ -803,8 +787,7 @@ export default function VendorRegistration() {
                             <div>
                               <label className="block text-sm font-medium text-gray-700 mb-2">{t.ifsc} <FiInfo className="inline ml-1 text-gray-400" title="Format: ABCD0123456" /></label>
                               <div className="flex gap-2">
-                                <Field name="ifsc" placeholder="e.g., SBIN0000123 (CAPS)" onBlur={(e) => lookupIfsc(e.target.value)} className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all shadow-sm" />
-                                <div className="px-3 py-2 rounded-xl border bg-white text-sm">{ifscBankName || 'Bank not found'}</div>
+                                <Field name="ifsc" placeholder="Enter 11-character IFSC" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all shadow-sm" />
                               </div>
                               <ErrorMessage name="ifsc" component="div" className="text-red-500 text-sm mt-1" />
                             </div>
@@ -896,10 +879,9 @@ export default function VendorRegistration() {
             </div>
           )}
 
-          {/* estimated approval / vendor id area */}
           <div className="mt-6 text-center text-sm text-gray-600">
-            <div>{t.vendorIdLabel}: <strong>{(savedDraft && savedDraft.vendorId) || "Assigned after submission"}</strong></div>
-            <div className="mt-2">Estimated review time: <strong>24–48 hours</strong> — we'll verify your documents and contact you.</div>
+            <div>Application reference is generated after submission.</div>
+            <div className="mt-2">Operations will review your application. Review timing may vary.</div>
           </div>
         </motion.div>
       </div>

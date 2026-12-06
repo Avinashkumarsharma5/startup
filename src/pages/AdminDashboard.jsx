@@ -3,12 +3,12 @@ import {
   BarChart3,
   Bell,
   CalendarCheck,
+  ClipboardList,
   Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
   RefreshCw,
-  Settings,
   ShieldCheck,
   Store,
   Users,
@@ -18,7 +18,6 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { signOut } from "../lib/supabaseAuth";
 import { fetchAdminDashboardData, formatDashboardDate } from "../lib/adminDashboard";
-import { requireSupabase } from "../lib/supabase";
 import { getCurrentUserProfile, normalizeRole } from "../lib/roleAccess";
 
 const cardStyles = [
@@ -70,6 +69,7 @@ export default function AdminDashboard() {
   const role = normalizeRole(adminProfile?.role);
   const links = [
     { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    ...(["ADMIN", "SUPER_ADMIN"].includes(role) ? [{ label: "Booking Queue", path: "/admin/bookings", icon: ClipboardList }] : []),
     { label: "Leads", path: "/admin/leads", icon: Users },
     { label: "Support Queue", path: "/admin/support", icon: Headphones },
     ...(["ADMIN", "SUPER_ADMIN"].includes(role) ? [
@@ -106,6 +106,13 @@ export default function AdminDashboard() {
     ["Total Orders", data.stats.totalOrders],
     ["Products", data.stats.totalProducts],
     ["Reviews", data.stats.totalReviews],
+    ...(data.financials ? [
+      ["Commission revenue · 30 days", `₹${Number(data.financials.platformRevenue || 0).toLocaleString("en-IN")}`],
+      ["GMV · 30 days", `₹${Number(data.financials.grossMerchandiseValue || 0).toLocaleString("en-IN")}`],
+      ["Platform commission · 30 days", `₹${Number(data.financials.platformCommission || 0).toLocaleString("en-IN")}`],
+      ["Pending vendor payouts", `₹${Number(data.financials.vendorPayoutsPending || 0).toLocaleString("en-IN")}`],
+      ["Pending payments", `₹${Number(data.financials.pendingPayments || 0).toLocaleString("en-IN")}`],
+    ] : []),
   ];
 
   return (
@@ -147,7 +154,7 @@ export default function AdminDashboard() {
 
           <div className="mt-8 grid gap-6 xl:grid-cols-2">
             <DashboardList title="Recent Leads" icon={Users} rows={data.recentLeads} empty="No leads yet." render={(row) => <><b>{row.name || "Unnamed lead"}</b><span>{row.service || "General enquiry"} · {row.status || "NEW"}</span><small>{formatDashboardDate(row.createdAt)}</small></>} />
-            <DashboardList title="Recent Bookings" icon={CalendarCheck} rows={data.recentBookings} empty="No bookings yet." render={(row) => <div className="flex w-full flex-wrap items-center justify-between gap-2"><div className="flex flex-col"><b>{row.service || row.name || "Booking"}</b><span>{row.bookingStatus || row.status || "PENDING"}</span><small>{formatDashboardDate(row.createdAt)}</small></div>{!row.provider_id && ["PENDING", "CONFIRMED"].includes(row.booking_status) && <AssignBooking booking={row} providers={data.providers} onAssigned={loadDashboard} />}</div>} />
+            <DashboardList title="Recent Bookings" icon={CalendarCheck} rows={data.recentBookings} empty="No bookings yet." render={(row) => <div className="flex w-full flex-wrap items-center justify-between gap-2"><div className="flex flex-col"><b>{row.service || row.name || "Booking"}</b><span>{row.bookingStatus || row.status || "PENDING"}</span><small>{formatDashboardDate(row.createdAt)}</small></div>{["ADMIN", "SUPER_ADMIN"].includes(role) && <Link to="/admin/bookings" className="rounded-lg border border-orange-200 px-3 py-1.5 text-xs font-semibold text-[#800000]">Manage assignments</Link>}</div>} />
             <DashboardList title="Pending Vendor Approvals" icon={ShieldCheck} rows={data.pendingVendors} empty="No pending approvals." render={(row) => <><b>{row.name || "Unnamed vendor"}</b><span>{row.vendorType || "Vendor"}</span><small>{formatDashboardDate(row.submittedAt)}</small></>} />
             <DashboardList title="Today's Follow-ups" icon={Bell} rows={data.followUpsToday} empty="No follow-ups today." render={(row) => <><b>{row.name || "Lead"}</b><span>{row.service || "Enquiry"}</span><small>{row.nextFollowUpAt || "Today"}</small></>} />
           </div>
@@ -155,74 +162,11 @@ export default function AdminDashboard() {
           <div className="mt-8 rounded-2xl border border-[#E8D19B] bg-white p-5">
             <h2 className="mb-4 text-lg font-bold text-[#7A1A1A]">Quick Actions</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[["Manage Leads", "/admin/leads"], ["Support Queue", "/admin/support"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
+              {[["Booking Queue", "/admin/bookings"], ["Manage Leads", "/admin/leads"], ["Support Queue", "/admin/support"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/bookings" && path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
             </div>
           </div>
         </div>
       </main>
-    </div>
-  );
-}
-
-function AssignBooking({ booking, providers, onAssigned }) {
-  const [providerId, setProviderId] = useState("");
-  const [error, setError] = useState("");
-  const [matchingError, setMatchingError] = useState("");
-  const [matches, setMatches] = useState([]);
-  const [matching, setMatching] = useState(true);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setMatching(true);
-    setMatchingError("");
-    Promise.resolve()
-      .then(() => requireSupabase().rpc("match_booking_workers", { p_booking_id: booking.id }))
-      .then(({ data, error: matchError }) => {
-        if (matchError) throw matchError;
-        if (active) setMatches(data || []);
-      })
-      .catch((cause) => {
-        console.error("Automatic booking matches could not be loaded:", cause);
-        if (active) {
-          setMatches([]);
-          setMatchingError("Automatic suggestions unavailable; manual assignment remains available.");
-        }
-      })
-      .finally(() => {
-        if (active) setMatching(false);
-      });
-    return () => { active = false; };
-  }, [booking.id]);
-
-  const matchedIds = new Set(matches.map((provider) => provider.user_id));
-  const otherProviders = (providers || []).filter((provider) => !matchedIds.has(provider.user_id));
-  const assign = async () => {
-    if (!providerId) return;
-    setBusy(true); setError("");
-    try {
-      const { error: rpcError } = await requireSupabase().rpc("assign_booking", { p_booking_id: booking.id, p_provider_id: providerId });
-      if (rpcError) throw rpcError;
-      await onAssigned();
-    } catch (cause) {
-      console.error("Booking assignment failed:", cause);
-      setError(cause.message || "Could not assign provider.");
-    } finally { setBusy(false); }
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select aria-label="Choose an eligible provider" value={providerId} onChange={(event) => setProviderId(event.target.value)} className="max-w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
-        <option value="">{matching ? "Finding matches..." : "Assign provider"}</option>
-        {matches.length > 0 && <optgroup label="Automatic matches">
-          {matches.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
-        </optgroup>}
-        {otherProviders.length > 0 && <optgroup label={matches.length ? "Manual override" : "Available providers"}>
-          {otherProviders.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
-        </optgroup>}
-      </select>
-      <button disabled={!providerId || busy} onClick={() => void assign()} className="rounded-lg bg-[#800000] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Assigning…" : "Assign"}</button>
-      {matchingError && <span role="status" className="w-full text-xs text-amber-800">{matchingError}</span>}
-      {error && <span role="alert" className="w-full text-xs text-red-700">{error}</span>}
     </div>
   );
 }

@@ -46,7 +46,9 @@
 - Added operations matching suggestions with manual assignment retained and minimized the RPC response to display-only provider fields.
 - Added customer review submission, database-backed customer support tickets and an operations support queue.
 - Added a PWA manifest, app icon and static same-origin service-worker caching.
+- Added opt-in locality/GPS worker search with server-side Haversine distance checks against provider-declared radius; exact provider coordinates stay in an RLS-protected table.
+- Added automatic initial assignment and decline-triggered rematching, assignment attempt history, provider availability/acceptance handling, and an admin booking queue with manual override/reassignment.
 - Updated migration, testing, security and launch documentation to distinguish implemented source code from verified deployments.
 - `npm run build` passes. Database migrations, Edge Functions, Razorpay transactions, RLS behavior and PWA installation have not been tested against live/staging services.
 
-The product is not production-complete: contractor/team workflows, lower-level locality data, full booking lifecycle, real payout processing, refunds/disputes, MFA, general rate limiting, legal/privacy operations, and automated tests remain open.
+The product is not production-complete: contractor/team workflows, lower-level locality data, full booking lifecycle, no-response timeout scheduling, real payout processing, refunds/disputes, MFA, general rate limiting, legal/privacy operations, and automated tests remain open.

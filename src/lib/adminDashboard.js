@@ -20,34 +20,42 @@ export function formatDashboardDate(value) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 }
 
+function dateParam(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export async function fetchAdminDashboardData({ role = "ADMIN" } = {}) {
   const client = requireSupabase();
   const normalizedRole = String(role || "").toUpperCase();
   const canManageVendors = ["ADMIN", "SUPER_ADMIN"].includes(normalizedRole);
   const now = new Date();
+  const financialFrom = new Date(now);
+  financialFrom.setDate(financialFrom.getDate() - 29);
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
-  const [statsResult, leadsResult, vendorsResult, bookingsResult, followUpsResult, providersResult] = await Promise.all([
+  const [statsResult, financialResult, leadsResult, vendorsResult, bookingsResult, followUpsResult] = await Promise.all([
     client.rpc("admin_dashboard_stats"),
+    canManageVendors
+      ? client.rpc("admin_financial_analytics", { p_from: dateParam(financialFrom), p_to: dateParam(now) })
+      : Promise.resolve({ data: null, error: null }),
     client.from("leads").select("*").order("created_at", { ascending: false }).limit(6),
     canManageVendors
       ? client.from("vendor_applications").select("*").order("submitted_at", { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     client.from("bookings").select("*").order("created_at", { ascending: false }).limit(6),
     client.from("leads").select("*").gte("next_follow_up_at", startOfDay).lt("next_follow_up_at", endOfDay).order("next_follow_up_at", { ascending: true }).limit(100),
-    canManageVendors
-      ? client.from("vendor_profiles").select("user_id,business_name,vendor_type,district,block,panchayat,village,ward,is_available,account_type,team_size").eq("verification_status", "APPROVED").eq("is_available", true).order("business_name").limit(200)
-      : Promise.resolve({ data: [], error: null }),
   ]);
-  for (const result of [statsResult, leadsResult, vendorsResult, bookingsResult, followUpsResult, providersResult]) if (result.error) throw result.error;
+  for (const result of [statsResult, financialResult, leadsResult, vendorsResult, bookingsResult, followUpsResult]) if (result.error) throw result.error;
   const stats = statsResult.data || {};
+  const financials = financialResult.data || null;
   const leads = leadsResult.data.map(mapLead);
   const vendors = vendorsResult.data.map(mapVendor);
   const bookings = bookingsResult.data.map(mapBooking);
   const followUpsToday = followUpsResult.data.map(mapLead);
   return {
-    leads, vendors, users: [], bookings, followUpsToday, providers: providersResult.data,
-    revenue: 0,
+    leads, vendors, bookings, followUpsToday,
+    revenue: Number(financials?.platformRevenue || 0),
+    financials,
     stats: {
       totalLeads: Number(stats.totalLeads || 0), newLeads: Number(stats.newLeads || 0),
       totalBookings: Number(stats.totalBookings || 0), confirmedBookings: Number(stats.confirmedBookings || 0),
