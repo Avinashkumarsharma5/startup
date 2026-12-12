@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import {
   Briefcase, Building2, HardHat, Home, Paintbrush, ShieldCheck,
   Snowflake, Sparkles, Users, Wrench,
 } from "lucide-react";
-import { SERVICE_CATEGORIES } from "../../config/services";
+import { fetchActiveServiceCategories } from "../../modules/services/services.api";
 
 const icons = {
   sparkles: Sparkles, wrench: Wrench, paint: Paintbrush, briefcase: Briefcase,
@@ -15,6 +15,17 @@ const icons = {
 
 export default function AllServicesPage() {
   const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetchActiveServiceCategories()
+      .then((rows) => { if (active) setCategories(rows); })
+      .catch((error) => { if (active) setLoadError(error.message || "Service categories could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   return (
     <main className="min-h-screen bg-[#FFF9F2] px-4 pb-28 pt-24 sm:px-6">
       <Helmet>
@@ -25,8 +36,15 @@ export default function AllServicesPage() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Local marketplace</p>
         <h1 className="mt-2 text-3xl font-bold text-[#7A1A1A] sm:text-4xl">Choose a service</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Search approved worker profiles and submit a booking request for your location.</p>
+        {loading ? (
+          <p className="mt-8 rounded-2xl border border-orange-100 bg-white p-6 text-sm text-slate-500">Loading service categories...</p>
+        ) : loadError ? (
+          <p role="alert" className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">Database service categories are unavailable: {loadError}</p>
+        ) : categories.length === 0 ? (
+          <p className="mt-8 rounded-2xl border border-dashed border-orange-200 bg-white p-8 text-center text-sm text-slate-600">No active service categories are available.</p>
+        ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const Icon = icons[category.icon] || Briefcase;
             return (
               <button
@@ -43,6 +61,7 @@ export default function AllServicesPage() {
             );
           })}
         </div>
+        )}
       </div>
     </main>
   );

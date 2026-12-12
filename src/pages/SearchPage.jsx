@@ -6,11 +6,7 @@ import { requireSupabase } from "../lib/supabase";
 import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
 import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
-
-const WORKER_TYPES = [
-  "electrician", "plumber", "painter", "carpenter", "rajmistri",
-  "labour", "pandit", "ac_technician", "welder", "cleaner",
-];
+import { fetchActiveServiceCategories } from "../modules/services/services.api";
 
 function titleCase(value) {
   return String(value || "")
@@ -30,6 +26,7 @@ export default function SearchPage() {
   const [submitting, setSubmitting] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [workerTypes, setWorkerTypes] = useState([]);
   const [searchLocation, setSearchLocation] = useState({
     district: initialDistrict, locationId: "", block: "", panchayat: "", village: "",
     latitude: null, longitude: null, maxDistanceKm: "50",
@@ -39,6 +36,14 @@ export default function SearchPage() {
     pincode: "", district: "", locationId: "", block: "", panchayat: "", village: "", ward: "",
     latitude: null, longitude: null, problem: "", pricingType: "FIXED",
   });
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveServiceCategories()
+      .then((rows) => { if (active) setWorkerTypes(rows); })
+      .catch(() => { if (active) setWorkerTypes([]); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -180,16 +185,20 @@ export default function SearchPage() {
         </div>
 
         <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
-          {["", ...WORKER_TYPES].map((type) => (
+          {["", ...workerTypes].map((category) => {
+            const type = typeof category === "string" ? category : category.slug;
+            const label = typeof category === "string" ? titleCase(category) : category.name;
+            return (
             <button
               key={type || "all"}
               type="button"
               onClick={() => setQuery(type)}
               className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold ${query === type || (!query && !type) ? "border-orange-500 bg-orange-500 text-white" : "border-orange-200 bg-white text-slate-700"}`}
             >
-              {type ? titleCase(type) : "All Services"}
+              {type ? label : "All Services"}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         <section className="mt-4 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">

@@ -43,13 +43,13 @@ export function getMoreMenuItems({ profile, vendorApplication, logoutAction }) {
   const status = String(vendorApplication?.status || profile?.vendorApplicationStatus || "").toUpperCase();
   if (role === ROLE.SUPER_ADMIN) return [
     { label: "Admin Dashboard", to: "/admin/dashboard" }, { label: "Vendor Approvals", to: "/admin/vendors" },
-    { label: "Leads", to: "/admin/leads" }, { label: "Analytics", to: "/admin/analytics" },
+    { label: "Services", to: "/admin/services" }, { label: "Leads", to: "/admin/leads" }, { label: "Analytics", to: "/admin/analytics" },
     { label: "User Roles", to: "/admin/users" },
     { label: "Profile", to: "/userprofile" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
   ];
   if (role === ROLE.ADMIN) return [
     { label: "Admin Dashboard", to: "/admin/dashboard" }, { label: "Vendor Approvals", to: "/admin/vendors" },
-    { label: "Leads", to: "/admin/leads" }, { label: "Analytics", to: "/admin/analytics" },
+    { label: "Services", to: "/admin/services" }, { label: "Leads", to: "/admin/leads" }, { label: "Analytics", to: "/admin/analytics" },
     { label: "Profile", to: "/userprofile" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
   ];
   if (role === ROLE.STAFF) return [

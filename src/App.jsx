@@ -32,6 +32,8 @@ import AllServicesPage from "./pages/public/AllServicesPage";
 import ServiceCategoryPage from "./pages/public/ServiceCategoryPage";
 import ConstructionPage from "./pages/public/ConstructionPage";
 import InfoPage from "./pages/public/InfoPage";
+import AdminServices from "./pages/AdminServices";
+import ContractorDashboard from "./pages/ContractorDashboard";
 import { getOrCreateUserProfile } from "./lib/profile";
 import { subscribeToAuthState } from "./lib/supabaseAuth";
 import { isSupabaseConfigured } from "./lib/supabase";
@@ -241,6 +243,7 @@ export default function App() {
           <Route path="/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/customer/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/vendor/dashboard" element={<ProtectedRoute allowRoles={[ROLE.VENDOR, ROLE.PANDIT]} requireVendorApproved><ServiceProviderProfile /></ProtectedRoute>} />
+          <Route path="/contractor/dashboard" element={<ProtectedRoute allowRoles={[ROLE.VENDOR]} requireVendorApproved><ContractorDashboard /></ProtectedRoute>} />
           <Route path="/mobile" element={<MobileNumber />} />
           <Route path="/userprofile" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/search" element={<SearchPage />} />
@@ -262,6 +265,7 @@ export default function App() {
           <Route path="/admin/support" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminSupport /></ProtectedRoute>} />
           <Route path="/AdminLeads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
           <Route path="/admin/vendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
+          <Route path="/admin/services" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminServices /></ProtectedRoute>} />
           <Route path="/AdminVendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
           <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><Suspense fallback={<div className="min-h-screen bg-[#FFF9F2] p-8 text-slate-700">Loading analytics...</div>}><AdminAnalytics /></Suspense></ProtectedRoute>} />
           <Route

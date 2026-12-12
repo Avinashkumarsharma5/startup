@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import LeadForm from "../components/leads/LeadForm";
 import { BRAND } from "../config/brand";
-import { SERVICE_CATEGORIES } from "../config/services";
+import { fetchActiveServiceCategories } from "../modules/services/services.api";
 import { getCurrentUserProfile } from "../lib/roleAccess";
 
 const iconMap = {
@@ -28,12 +28,16 @@ export default function Home() {
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState("");
+  const [categories, setCategories] = useState([]);
 
   useEffect(() => {
     let active = true;
     getCurrentUserProfile().then((profile) => {
       if (active) setName(profile?.name || "");
     }).catch(() => {});
+    fetchActiveServiceCategories()
+      .then((rows) => { if (active) setCategories(rows); })
+      .catch(() => { if (active) setCategories([]); });
     return () => { active = false; };
   }, []);
 
@@ -97,7 +101,7 @@ export default function Home() {
               <button type="button" onClick={() => navigate("/services")} className="hidden text-sm font-bold text-orange-700 sm:block">View all services</button>
             </div>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {SERVICE_CATEGORIES.map((category) => {
+              {categories.map((category) => {
                 const Icon = iconMap[category.icon] || Briefcase;
                 const path = category.slug === "pandit" ? "/pandit-booking" : `/services/${encodeURIComponent(category.slug)}?category=${encodeURIComponent(category.name)}`;
                 return (
