@@ -79,6 +79,15 @@ The Vite app is compatible with Vercel. Set the two `VITE_SUPABASE_*` variables 
 
 Razorpay credentials and a verified production Razorpay account are external requirements. The current payment changes have not been exercised against a Razorpay test account; do not enable live payments until the launch checklist is complete.
 
+## Testing
+
+```bash
+npm run test:run
+npm run build
+```
+
+The Vitest suite covers role normalization, authentication error mapping and source-level guards in the latest quotation authorization migration. Live Supabase RLS, Edge Function, Razorpay and browser deployment tests require external credentials and staging resources.
+
 ## Security notes
 
 - Supabase publishable keys are browser-visible by design

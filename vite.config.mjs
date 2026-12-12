@@ -10,6 +10,10 @@ export default defineConfig({
   server: {
     host: "localhost",
   },
+  test: {
+    globals: true,
+    environment: "jsdom",
+  },
   resolve: {
     alias: {
       "@": path.resolve(projectDir, "./src"),
