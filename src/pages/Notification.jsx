@@ -3,7 +3,7 @@ import { Bell, Clock, Trash2, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { subscribeToAuthState } from "../lib/supabaseAuth";
+import { getCurrentUser, subscribeToAuthState } from "../lib/supabaseAuth";
 import { requireSupabase } from "../lib/supabase";
 
 function categoryFor(type = "") {
@@ -102,7 +102,7 @@ export default function SanskaraaNotifications() {
 
   const markAllAsRead = useCallback(async () => {
     try {
-      const user = await getSignedInUser();
+      const user = await getCurrentUser();
       if (!user) return;
       const { error } = await requireSupabase().from("notifications")
         .update({ is_read: true }).eq("recipient_id", user.id).eq("is_read", false);
@@ -130,7 +130,7 @@ export default function SanskaraaNotifications() {
 
   const clearAllNotifications = async () => {
     try {
-      const user = await getSignedInUser();
+      const user = await getCurrentUser();
       if (!user) return;
       const { error } = await requireSupabase().from("notifications").delete().eq("recipient_id", user.id);
       if (error) throw error;
@@ -221,10 +221,4 @@ export default function SanskaraaNotifications() {
       </div>
     </main>
   );
-}
-
-async function getSignedInUser() {
-  const { data, error } = await requireSupabase().auth.getUser();
-  if (error) throw error;
-  return data.user || null;
 }

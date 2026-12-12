@@ -46,7 +46,7 @@ export default function Navbar({ onMicClick }) {
         setProfileRole(role);
         setIsAdmin(["ADMIN", "SUPER_ADMIN", "STAFF"].includes(role));
         setProfileDestination(role === "VENDOR" || applicationStatus === "APPROVED"
-          ? { path: "/vendor/dashboard", label: "Worker Dashboard" }
+          ? { path: role === "PANDIT" ? "/dashboard/pandit" : "/dashboard/worker", label: role === "PANDIT" ? "Pandit Dashboard" : "Worker Dashboard" }
           : ["PENDING", "REJECTED"].includes(applicationStatus)
             ? { path: "/vendor-registration", label: "Application Status" }
             : { path: "/userprofile", label: "My Profile" });

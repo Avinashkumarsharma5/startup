@@ -1,7 +1,17 @@
 import { requireSupabase } from "./supabase";
 import { getCurrentUser } from "./supabaseAuth";
 
-export const ROLE = { CUSTOMER: "CUSTOMER", VENDOR: "VENDOR", PANDIT: "PANDIT", ADMIN: "ADMIN", SUPER_ADMIN: "SUPER_ADMIN", STAFF: "STAFF" };
+export const ROLE = {
+  CUSTOMER: "CUSTOMER",
+  VENDOR: "VENDOR",
+  PANDIT: "PANDIT",
+  ADMIN: "ADMIN",
+  SUPER_ADMIN: "SUPER_ADMIN",
+  STAFF: "STAFF",
+  SUPPORT: "SUPPORT",
+  FINANCE: "FINANCE",
+  CONTENT_MANAGER: "CONTENT_MANAGER",
+};
 export const ADMIN_ROLES = [ROLE.ADMIN, ROLE.SUPER_ADMIN];
 export const STAFF_ROLES = [ROLE.STAFF];
 export const normalizeRole = (value) => String(value ?? "").trim().toUpperCase();
@@ -56,14 +66,28 @@ export function getMoreMenuItems({ profile, vendorApplication, logoutAction }) {
     { label: "Admin Dashboard", to: "/admin/dashboard" }, { label: "Leads", to: "/admin/leads" },
     { label: "Profile", to: "/userprofile" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
   ];
+  if (role === ROLE.SUPPORT) return [
+    { label: "Support Dashboard", to: "/dashboard/support" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
+  ];
+  if (role === ROLE.FINANCE) return [
+    { label: "Finance Dashboard", to: "/dashboard/finance" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
+  ];
+  if (role === ROLE.CONTENT_MANAGER) return [
+    { label: "Content Dashboard", to: "/dashboard/content" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
+  ];
   if (["PENDING", "REJECTED"].includes(status)) return [
     { label: `Vendor Application · ${status === "PENDING" ? "Pending" : "Action required"}`, to: "/vendor-registration" },
     { label: "My Profile", to: "/userprofile" }, { label: "My Bookings", to: "/bookingspage" },
     { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
   ];
   if (status === "SUSPENDED") return [{ label: "My Profile", to: "/userprofile" }, { label: "Contact / Support", to: "/contact" }, { label: "Logout", action: logoutAction }];
+  if (role === ROLE.PANDIT || status === "APPROVED" && role === ROLE.PANDIT) return [
+    { label: "Pandit Dashboard", to: "/dashboard/pandit" }, { label: "Puja Bookings", to: "/pandit-booking" },
+    { label: "Provider Tools", to: "/vendor/dashboard" }, { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
+  ];
   if (isVendorRole(role) || status === "APPROVED") return [
-    { label: "Vendor Dashboard", to: "/vendor/dashboard" }, { label: "My Bookings", to: "/bookingspage" },
+    { label: "Worker Dashboard", to: "/dashboard/worker" }, { label: "Contractor Dashboard", to: "/dashboard/contractor" },
+    { label: "Provider Tools", to: "/vendor/dashboard" }, { label: "My Bookings", to: "/bookingspage" },
     { label: "Notifications", to: "/notifications" }, { label: "Logout", action: logoutAction },
   ];
   return [

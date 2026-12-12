@@ -34,6 +34,11 @@ import ConstructionPage from "./pages/public/ConstructionPage";
 import InfoPage from "./pages/public/InfoPage";
 import AdminServices from "./pages/AdminServices";
 import ContractorDashboard from "./pages/ContractorDashboard";
+import CustomerDashboard from "./pages/dashboards/CustomerDashboard";
+import WorkerDashboard from "./pages/dashboards/WorkerDashboard";
+import PanditDashboard from "./pages/dashboards/PanditDashboard";
+import FinanceDashboard from "./pages/dashboards/FinanceDashboard";
+import ContentDashboard from "./pages/dashboards/ContentDashboard";
 import { getOrCreateUserProfile } from "./lib/profile";
 import { subscribeToAuthState } from "./lib/supabaseAuth";
 import { isSupabaseConfigured } from "./lib/supabase";
@@ -241,7 +246,16 @@ export default function App() {
           {/* Pages */}
           <Route path="/bookingspage" element={<BookingsPage />} />
           <Route path="/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
-          <Route path="/customer/dashboard" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
+          <Route path="/dashboard/customer" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER]}><CustomerDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/worker" element={<ProtectedRoute allowRoles={[ROLE.VENDOR]} requireVendorApproved><WorkerDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/pandit" element={<ProtectedRoute allowRoles={[ROLE.PANDIT]} requireVendorApproved><PanditDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/contractor" element={<ProtectedRoute allowRoles={[ROLE.VENDOR]} requireVendorApproved><ContractorDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/support" element={<ProtectedRoute allowRoles={[ROLE.STAFF, ROLE.SUPPORT, ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminSupport /></ProtectedRoute>} />
+          <Route path="/dashboard/finance" element={<ProtectedRoute allowRoles={[ROLE.FINANCE, ROLE.ADMIN, ROLE.SUPER_ADMIN]}><FinanceDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/content" element={<ProtectedRoute allowRoles={[ROLE.CONTENT_MANAGER, ROLE.ADMIN, ROLE.SUPER_ADMIN]}><ContentDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/admin" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard/super-admin" element={<ProtectedRoute allowRoles={[ROLE.SUPER_ADMIN]}><AdminUsers /></ProtectedRoute>} />
+          <Route path="/customer/dashboard" element={<Navigate to="/dashboard/customer" replace />} />
           <Route path="/vendor/dashboard" element={<ProtectedRoute allowRoles={[ROLE.VENDOR, ROLE.PANDIT]} requireVendorApproved><ServiceProviderProfile /></ProtectedRoute>} />
           <Route path="/contractor/dashboard" element={<ProtectedRoute allowRoles={[ROLE.VENDOR]} requireVendorApproved><ContractorDashboard /></ProtectedRoute>} />
           <Route path="/mobile" element={<MobileNumber />} />

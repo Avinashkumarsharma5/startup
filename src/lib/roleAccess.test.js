@@ -23,5 +23,8 @@ describe("role access helpers", () => {
     expect(isAdminRole(ROLE.STAFF)).toBe(true);
     expect(isVendorRole(ROLE.PANDIT)).toBe(true);
     expect(isCustomerRole(ROLE.CUSTOMER)).toBe(true);
+    expect(ROLE.SUPPORT).toBe("SUPPORT");
+    expect(ROLE.FINANCE).toBe("FINANCE");
+    expect(ROLE.CONTENT_MANAGER).toBe("CONTENT_MANAGER");
   });
 });
