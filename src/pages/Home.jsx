@@ -1,120 +1,154 @@
 import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
-  Briefcase, Building2, CalendarCheck, ChevronRight, MapPin,
-  Paintbrush, Search, ShieldCheck, Sparkles, User, Wrench,
+  Briefcase, Building2, CalendarCheck, ChevronRight, HardHat, Home as HomeIcon,
+  MapPin, Paintbrush, Search, ShieldCheck, Snowflake, Sparkles, Users, Wrench,
 } from "lucide-react";
 import LeadForm from "../components/leads/LeadForm";
+import { BRAND } from "../config/brand";
+import { SERVICE_CATEGORIES } from "../config/services";
 import { getCurrentUserProfile } from "../lib/roleAccess";
 
-const categories = [
-  { name: "Electrician", icon: Sparkles, query: "electrician", color: "bg-amber-50 text-amber-700" },
-  { name: "Plumber", icon: Wrench, query: "plumber", color: "bg-blue-50 text-blue-700" },
-  { name: "Painter", icon: Paintbrush, query: "painter", color: "bg-orange-50 text-orange-700" },
-  { name: "Carpenter", icon: Briefcase, query: "carpenter", color: "bg-stone-100 text-stone-700" },
-  { name: "Rajmistri", icon: Building2, query: "rajmistri", color: "bg-yellow-50 text-yellow-800" },
-  { name: "General Labour", icon: User, query: "labour", color: "bg-emerald-50 text-emerald-700" },
-  { name: "AC & Repair", icon: Wrench, query: "ac technician", color: "bg-cyan-50 text-cyan-700" },
-  { name: "Pandit Ji", icon: ShieldCheck, query: "pandit", color: "bg-red-50 text-red-700" },
+const iconMap = {
+  sparkles: Sparkles, wrench: Wrench, paint: Paintbrush, briefcase: Briefcase,
+  building: Building2, hardhat: HardHat, users: Users, snowflake: Snowflake,
+  shield: ShieldCheck, home: HomeIcon,
+};
+
+const faqs = [
+  ["How can I book a service?", "Choose a category, enter your location and submit a booking request."],
+  ["How are workers verified?", "Profiles must complete the operations approval workflow before appearing in approved search results."],
+  ["Can I request a quotation?", "Inspection-type bookings can support a quotation when that workflow is available."],
+  ["How do I cancel a booking?", "Open My Bookings and use the cancellation action for eligible booking statuses."],
 ];
 
-export default function EnhancedHome() {
+export default function Home() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [query, setQuery] = useState("");
+  const [district, setDistrict] = useState("");
 
   useEffect(() => {
     let active = true;
-    getCurrentUserProfile()
-      .then((profile) => {
-        if (active) setName(profile?.name || "");
-      })
-      .catch(() => {});
+    getCurrentUserProfile().then((profile) => {
+      if (active) setName(profile?.name || "");
+    }).catch(() => {});
     return () => { active = false; };
   }, []);
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("query", query.trim());
+    if (district.trim()) params.set("district", district.trim());
+    navigate(`/search${params.toString() ? `?${params}` : ""}`);
+  };
 
   return (
     <>
       <Helmet>
-        <title>Sanskaraa Services - Trusted Local Workers Powered by Sanskaraa</title>
-        <meta name="description" content="Find verified electricians, plumbers, painters, carpenters, Rajmistri, labour teams and contractors in Jharkhand." />
+        <title>{BRAND.name} | Trusted Local Services in Jharkhand</title>
+        <meta name="description" content={`${BRAND.tagline}. Find local electricians, plumbers, painters, construction teams and Pandit Ji professionals.`} />
+        <meta property="og:title" content={`${BRAND.name} - Local Services Marketplace`} />
+        <meta property="og:description" content="Find trusted local professionals across Jharkhand." />
       </Helmet>
       <main className="min-h-screen bg-[#FFF9F2] pb-24 pt-20">
-        <section className="mx-auto max-w-6xl px-4 sm:px-6">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#8B1E1E] via-[#A52A2A] to-[#D97706] px-5 py-8 text-white shadow-2xl sm:px-10 sm:py-12">
-            <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_.85fr]">
+        <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-[#7A1A1A] px-5 py-9 text-white shadow-[0_24px_70px_-35px_rgba(122,26,26,.55)] sm:px-10 sm:py-12 lg:px-14">
+            <div className="absolute right-[-8rem] top-[-8rem] h-80 w-80 rounded-full border-[48px] border-white/5" />
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_.85fr]">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-200">Jharkhand's local services marketplace</p>
-                <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
-                  {name ? `Namaste, ${name}` : "Find trusted workers"} near you
-                </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-orange-50 sm:text-base">
-                  Verified skilled workers and contractor teams for repairs, construction, painting and religious services.
-                </p>
-                <button type="button" onClick={() => navigate("/search")} className="mt-6 flex w-full items-center rounded-2xl bg-white px-4 py-4 text-left text-slate-500 shadow-xl sm:max-w-xl">
-                  <Search className="mr-3 h-5 w-5 text-orange-600" />
-                  <span className="flex-1">Search electrician, plumber, painter...</span>
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold">
-                  <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-2"><ShieldCheck className="h-4 w-4" /> Verified profiles</span>
-                  <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-2"><MapPin className="h-4 w-4" /> Local matching</span>
-                  <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-2"><CalendarCheck className="h-4 w-4" /> Online booking</span>
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-200">{name ? `Namaste, ${name}` : "Jharkhand's local services marketplace"}</p>
+                <h1 className="mt-4 max-w-3xl text-4xl font-black leading-[1.08] sm:text-5xl lg:text-[3.8rem]">Har Zaroorat Ke Liye, Local Experts Ab Aapke Paas</h1>
+                <p className="mt-5 max-w-2xl text-base leading-7 text-orange-50 sm:text-lg">Electrician, Plumber, Painter, Construction Workers aur Pandit Ji — apne area mein trusted professionals search karein.</p>
+                <form onSubmit={submitSearch} className="mt-7 max-w-2xl rounded-2xl bg-white p-2 shadow-2xl">
+                  <div className="grid gap-2 sm:grid-cols-[.75fr_1fr_auto]">
+                    <label className="flex min-w-0 items-center gap-2 rounded-xl px-3 py-2">
+                      <MapPin className="h-5 w-5 shrink-0 text-orange-600" />
+                      <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" className="min-w-0 w-full text-sm text-slate-800 outline-none" />
+                    </label>
+                    <label className="flex min-w-0 items-center gap-2 border-t border-slate-100 px-3 py-2 sm:border-l sm:border-t-0">
+                      <Search className="h-5 w-5 shrink-0 text-orange-600" />
+                      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Service or professional" className="min-w-0 w-full text-sm text-slate-800 outline-none" />
+                    </label>
+                    <button type="submit" className="rounded-xl bg-[#E87524] px-5 py-3 text-sm font-bold text-white shadow-md">Search</button>
+                  </div>
+                </form>
+                <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-2"><ShieldCheck className="h-4 w-4" /> Approved profiles</span>
+                  <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-2"><MapPin className="h-4 w-4" /> Jharkhand local-first</span>
                 </div>
               </div>
-              <div className="hidden rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur lg:block">
-                <p className="text-sm font-semibold text-amber-100">How it works</p>
-                <div className="mt-4 space-y-4">
-                  {[
-                    ["1", "Choose a service and location"],
-                    ["2", "Share work details and preferred time"],
-                    ["3", "Admin verifies and assigns a worker"],
-                    ["4", "Approve quotation and pay online"],
-                  ].map(([number, text]) => (
-                    <div key={number} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-300 font-bold text-red-900">{number}</span>
-                      <span className="text-sm font-medium">{text}</span>
-                    </div>
+              <aside className="hidden rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur lg:block">
+                <p className="text-sm font-bold text-orange-200">How it works</p>
+                <div className="mt-5 space-y-3">
+                  {[["1", "Choose a service"], ["2", "Enter your location"], ["3", "Get matched locally"], ["4", "Complete work and review"]].map(([n, text]) => (
+                    <div key={n} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-300 font-black text-[#7A1A1A]">{n}</span><span className="text-sm font-bold">{text}</span></div>
                   ))}
                 </div>
-              </div>
+              </aside>
             </div>
-          </motion.div>
+          </div>
 
-          <section className="mt-10">
-            <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Popular services</p>
-              <h2 className="mt-1 text-2xl font-bold text-[#7A1A1A]">What work do you need done?</h2>
+          <section className="mt-12">
+            <div className="flex items-end justify-between gap-4">
+              <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Popular services</p><h2 className="mt-2 text-2xl font-black text-slate-900 sm:text-3xl">Kaam ke liye sahi professional</h2></div>
+              <button type="button" onClick={() => navigate("/services")} className="hidden text-sm font-bold text-orange-700 sm:block">View all services</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {categories.map((category) => {
-                const Icon = category.icon;
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {SERVICE_CATEGORIES.map((category) => {
+                const Icon = iconMap[category.icon] || Briefcase;
+                const path = category.slug === "pandit" ? "/pandit-booking" : `/services/${encodeURIComponent(category.slug)}?category=${encodeURIComponent(category.name)}`;
                 return (
-                  <motion.button key={category.name} type="button" whileHover={{ y: -4 }} onClick={() => navigate(category.name === "Pandit Ji" ? "/panditbooking" : `/search?query=${encodeURIComponent(category.query)}`)} className="rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:shadow-lg">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${category.color}`}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <p className="mt-4 text-sm font-bold text-slate-800">{category.name}</p>
-                  </motion.button>
+                  <button key={category.slug} type="button" onClick={() => navigate(path)} className="rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-700"><Icon className="h-5 w-5" /></span>
+                    <span className="mt-4 block text-sm font-bold text-slate-800">{category.name}</span>
+                    <span className="mt-1 block line-clamp-2 text-xs leading-5 text-slate-500">{category.description}</span>
+                  </button>
                 );
               })}
             </div>
           </section>
 
-          <section className="mt-10 grid gap-5 lg:grid-cols-[1fr_.85fr]">
-            <div className="rounded-3xl border border-orange-100 bg-gradient-to-br from-white to-orange-50 p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-700">Need a callback?</p>
-              <h2 className="mt-2 text-2xl font-bold text-[#7A1A1A]">Tell us what work you need</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600">Share your requirement and preferred location. Our operations team will help with matching and booking.</p>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                {["Individual worker", "Contractor team", "Pandit Ji"].map((item) => (
-                  <div key={item} className="rounded-xl border border-orange-100 bg-white px-3 py-3 text-center text-sm font-semibold text-slate-700">{item}</div>
-                ))}
+          <section className="mt-12 grid gap-5 lg:grid-cols-2">
+            <div className="rounded-[2rem] bg-[#4A2418] p-6 text-white sm:p-8">
+              <HardHat className="h-8 w-8 text-orange-300" />
+              <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-orange-300">Construction</p>
+              <h2 className="mt-2 text-3xl font-black">Apna Ghar Banane Ka Sapna, Ab Ek Hi Platform Par</h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-orange-50">House construction, Rajmistri, labour contractors, site inspection and project estimation.</p>
+              <button type="button" onClick={() => navigate("/construction")} className="mt-6 rounded-xl bg-[#E87524] px-5 py-3 text-sm font-bold">Explore Construction Services</button>
+            </div>
+            <div className="rounded-[2rem] border border-orange-100 bg-white p-6 sm:p-8">
+              <ShieldCheck className="h-8 w-8 text-[#7A1A1A]" />
+              <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Sanskaraa tradition</p>
+              <h2 className="mt-2 text-3xl font-black text-[#7A1A1A]">Pandit Ji ke Saath Har Puja</h2>
+              <p className="mt-4 text-sm leading-7 text-slate-600">Griha Pravesh, Satyanarayan Katha, marriage rituals and other puja services.</p>
+              <button type="button" onClick={() => navigate("/pandit-booking")} className="mt-6 rounded-xl border border-[#7A1A1A] px-5 py-3 text-sm font-bold text-[#7A1A1A]">Book Pandit Ji</button>
+            </div>
+          </section>
+
+          <section className="mt-12 rounded-[2rem] border border-orange-100 bg-white p-6 sm:p-8">
+            <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
+              <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Become a professional</p><h2 className="mt-2 text-3xl font-black text-slate-900">Apni Skill Ko Banayein Apni Kamai Ka Zariya</h2><p className="mt-3 text-sm leading-7 text-slate-600">Register as an individual worker, contractor or Pandit Ji.</p></div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {["Individual Worker", "Contractor", "Pandit Ji"].map((role) => <button key={role} type="button" onClick={() => navigate("/vendor-registration")} className="rounded-2xl bg-orange-50 px-4 py-5 text-sm font-bold text-[#7A1A1A] hover:bg-orange-100">{role}<ChevronRight className="mx-auto mt-3 h-5 w-5" /></button>)}
               </div>
             </div>
-            <LeadForm service="Local Service Booking" title="Request a callback" subtitle="Our team will contact you for matching." className="max-w-full" />
           </section>
+
+          <section className="mt-12 grid gap-5 lg:grid-cols-[.65fr_1.35fr]">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {["Local professionals", "Verified profile workflow", "Transparent quotations", "Customer support"].map((value) => <div key={value} className="flex items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4"><ShieldCheck className="h-5 w-5 text-emerald-600" /><span className="font-bold text-slate-700">{value}</span></div>)}
+            </div>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="text-2xl font-black text-slate-900">Frequently asked questions</h2>
+            <div className="mt-5 grid gap-3 md:grid-cols-2">{faqs.map(([question, answer]) => <details key={question} className="rounded-2xl border border-orange-100 bg-white p-5"><summary className="cursor-pointer font-bold text-slate-800">{question}</summary><p className="mt-3 text-sm leading-6 text-slate-600">{answer}</p></details>)}</div>
+          </section>
+
+          <LeadForm service="General Home Enquiry" title="Need help choosing a service?" subtitle="Tell us what work you need. Our operations team can help." className="mt-12" />
         </section>
       </main>
     </>

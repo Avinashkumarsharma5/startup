@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { Calendar, MapPin, Search, ShieldCheck, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
@@ -92,7 +93,12 @@ export default function PanditBooking() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <>
+      <Helmet>
+        <title>Book Pandit Ji | Sanskaraa</title>
+        <meta name="description" content="Find approved Pandit Ji profiles and submit a local puja or ritual booking request." />
+      </Helmet>
+      <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="rounded-3xl bg-gradient-to-r from-[#7A1A1A] to-[#C27A36] p-6 text-white shadow-lg sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-100">Verified religious services</p>
@@ -160,6 +166,7 @@ export default function PanditBooking() {
           </form>
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }

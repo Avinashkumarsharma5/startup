@@ -72,7 +72,7 @@ export default function MiniAssistant({ onClose }) {
     if (!userInput.trim()) return;
     setIsLoading(true);
 
-    let res = "";
+    let res;
     const input = userInput.toLowerCase();
 
     if (input.includes("electrician") || input.includes("प्लंबर") || input.includes("plumber")) {

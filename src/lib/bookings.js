@@ -8,7 +8,7 @@ const uiToDbStatus = {
 };
 
 function toUiBooking(row) {
-  let detail = {};
+  let detail;
   try { detail = row.notes ? JSON.parse(row.notes) : {}; } catch { detail = { notes: row.notes }; }
   const state = String(row.booking_status || "PENDING");
   return {

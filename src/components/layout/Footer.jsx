@@ -16,6 +16,7 @@ import {
   SUPPORT_EMAIL,
   SUPPORT_PHONE_DISPLAY,
 } from "../../lib/support";
+import { BRAND } from "../../config/brand";
 
 export default function Footer() {
   return (
@@ -29,13 +30,13 @@ export default function Footer() {
         <div className="flex flex-col items-center md:items-start">
           <div className="flex items-center gap-3">
             <img
-              src="/images/sanskaraa-logo.png"
-              alt="Sanskaraa"
+              src={BRAND.logo}
+              alt={BRAND.parentBrand}
               className="h-11 w-11 drop-shadow-[0_0_8px_rgba(255,215,0,0.45)]"
             />
             <div>
-              <h2 className="text-xl font-bold tracking-wide">Sanskaraa Services</h2>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFD700]/70">Powered by Sanskaraa</p>
+              <h2 className="text-xl font-bold tracking-wide">{BRAND.name}</h2>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFD700]/70">Powered by {BRAND.parentBrand}</p>
             </div>
           </div>
 
@@ -88,24 +89,13 @@ export default function Footer() {
         {/* Quick Actions */}
         <div className="flex flex-col items-center md:items-end gap-3 text-sm">
           <h3 className="text-base font-semibold text-[#FFC107] mb-2">
-            Quick Actions
+            Explore
           </h3>
-
-          <button
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: "smooth" })
-            }
-            className="flex items-center gap-2 px-4 py-2 border border-[#FFD700]/40 rounded-full hover:bg-[#FFD700]/10 hover:text-[#FFC107] transition"
-          >
-            Back to Top
-            <ChevronUp className="w-4 h-4" />
-          </button>
-          <Link
-            to="/contact"
-            className="rounded-full border border-[#FFD700]/40 px-4 py-2 hover:bg-[#FFD700]/10 hover:text-[#FFC107] transition"
-          >
-            Help & Support
-          </Link>
+          <Link to="/services" className="hover:text-[#FFC107]">Services</Link>
+          <Link to="/construction" className="hover:text-[#FFC107]">Construction</Link>
+          <Link to="/pandit-booking" className="hover:text-[#FFC107]">Pandit Ji</Link>
+          <Link to="/vendor-registration" className="hover:text-[#FFC107]">Become a Professional</Link>
+          <Link to="/contact" className="hover:text-[#FFC107]">Help & Support</Link>
         </div>
       </div>
 

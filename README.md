@@ -86,6 +86,13 @@ npm run test:run
 npm run build
 ```
 
+Phase 2 also provides:
+
+- `npm run lint`
+- Centralized brand configuration at `src/config/brand.js`
+- Centralized service categories at `src/config/services.js`
+- Public marketplace, construction and information routes
+
 The Vitest suite covers role normalization, authentication error mapping and source-level guards in the latest quotation authorization migration. Live Supabase RLS, Edge Function, Razorpay and browser deployment tests require external credentials and staging resources.
 
 ## Security notes

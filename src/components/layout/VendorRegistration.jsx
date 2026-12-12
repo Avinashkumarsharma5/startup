@@ -317,7 +317,7 @@ export default function VendorRegistration() {
   };
 
   // Geolocation autofill
-  const useMyLocation = async (setFieldValue) => {
+  const requestLocation = async (setFieldValue) => {
     if (!navigator.geolocation) { alert("Geolocation is not supported by this browser."); return; }
     setUseLocationLoading(true);
     navigator.geolocation.getCurrentPosition((pos) => {
@@ -613,7 +613,7 @@ export default function VendorRegistration() {
                             <label className="block text-sm font-medium text-gray-700 mb-2">{t.location}</label>
                             <div className="flex gap-2">
                               <Field name="location" placeholder="Enter your city or use location" className="w-full border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500 transition-all shadow-sm" />
-                              <button type="button" onClick={() => useMyLocation(setFieldValue)} className="px-3 py-2 bg-white border rounded-xl" disabled={useLocationLoading}>{useLocationLoading ? "Locating..." : t.useLocation}</button>
+                              <button type="button" onClick={() => requestLocation(setFieldValue)} className="px-3 py-2 bg-white border rounded-xl" disabled={useLocationLoading}>{useLocationLoading ? "Locating..." : t.useLocation}</button>
                             </div>
                             <p className="mt-1 text-xs text-gray-500">Coordinates are optional and used to check service coverage. Your browser will request permission.</p>
                             <Field name="latitude" type="hidden" />

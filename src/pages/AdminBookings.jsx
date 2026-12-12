@@ -6,7 +6,7 @@ import { requireSupabase } from "../lib/supabase";
 import { formatDashboardDate } from "../lib/adminDashboard";
 
 function mapBooking(row) {
-  let details = {};
+  let details;
   try {
     details = row.notes ? JSON.parse(row.notes) : {};
   } catch {

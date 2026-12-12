@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { MapPin, Search, ShieldCheck, Briefcase, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
@@ -18,7 +19,9 @@ function titleCase(value) {
 }
 
 export default function SearchPage() {
-  const initialQuery = new URLSearchParams(window.location.search).get("query") || "";
+  const initialParams = new URLSearchParams(window.location.search);
+  const initialQuery = initialParams.get("query") || "";
+  const initialDistrict = initialParams.get("district") || "";
   const [query, setQuery] = useState(initialQuery);
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +31,7 @@ export default function SearchPage() {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [searchLocation, setSearchLocation] = useState({
-    district: "", locationId: "", block: "", panchayat: "", village: "",
+    district: initialDistrict, locationId: "", block: "", panchayat: "", village: "",
     latitude: null, longitude: null, maxDistanceKm: "50",
   });
   const [form, setForm] = useState({
@@ -74,7 +77,7 @@ export default function SearchPage() {
 
   const results = workers;
 
-  const useMyLocation = (onCoordinates) => {
+  const requestLocation = (onCoordinates) => {
     if (!navigator.geolocation) {
       setLocationError("This browser does not support location access.");
       return;
@@ -155,7 +158,12 @@ export default function SearchPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <>
+      <Helmet>
+        <title>Search Local Services | Sanskaraa</title>
+        <meta name="description" content="Search approved local workers and professionals across Jharkhand." />
+      </Helmet>
+      <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="rounded-3xl bg-gradient-to-r from-orange-600 to-amber-500 p-6 text-white shadow-lg sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-100">Verified local services</p>
@@ -192,7 +200,7 @@ export default function SearchPage() {
             </div>
             <button
               type="button"
-              onClick={() => useMyLocation((latitude, longitude) => setSearchLocation((current) => ({ ...current, latitude, longitude })))}
+              onClick={() => requestLocation((latitude, longitude) => setSearchLocation((current) => ({ ...current, latitude, longitude })))}
               disabled={locating}
               className="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#800000] disabled:opacity-60"
             >
@@ -273,7 +281,7 @@ export default function SearchPage() {
               </div>
               <div className="mt-3 rounded-xl bg-orange-50 p-3 text-xs text-slate-600">
                 {form.latitude != null ? "Your approved location coordinates will be used to check provider coverage for this booking." : "You can optionally share your location to match provider travel coverage more accurately."}
-                {form.latitude == null && <button type="button" onClick={() => useMyLocation((latitude, longitude) => setForm((current) => ({ ...current, latitude, longitude })))} className="ml-2 font-bold text-[#800000]">Use my location</button>}
+                {form.latitude == null && <button type="button" onClick={() => requestLocation((latitude, longitude) => setForm((current) => ({ ...current, latitude, longitude })))} className="ml-2 font-bold text-[#800000]">Use my location</button>}
               </div>
               <button type="button" onClick={() => setSelectedWorker(null)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             </div>
@@ -315,6 +323,7 @@ export default function SearchPage() {
           </form>
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }

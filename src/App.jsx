@@ -28,6 +28,10 @@ import AdminBookings from "./pages/AdminBookings";
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 import AdminUsers from "./pages/AdminUsers";
 import AdminSupport from "./pages/AdminSupport";
+import AllServicesPage from "./pages/public/AllServicesPage";
+import ServiceCategoryPage from "./pages/public/ServiceCategoryPage";
+import ConstructionPage from "./pages/public/ConstructionPage";
+import InfoPage from "./pages/public/InfoPage";
 import { getOrCreateUserProfile } from "./lib/profile";
 import { subscribeToAuthState } from "./lib/supabaseAuth";
 import { isSupabaseConfigured } from "./lib/supabase";
@@ -129,6 +133,14 @@ export default function App() {
       "/contact",
       "/contactpage",
       "/search",
+      "/services",
+      "/construction",
+      "/about",
+      "/faq",
+      "/help",
+      "/privacy",
+      "/terms",
+      "/refund-policy",
       "/panditbooking",
       "/pandit-booking",
       "/vendor-registration",
@@ -139,7 +151,11 @@ export default function App() {
       const user = session?.user;
       try {
         const currentPath = normalizePath(location.pathname);
-        const isPublicRoute = publicRoutes.has(currentPath);
+        const isPublicRoute = publicRoutes.has(currentPath)
+          || currentPath.startsWith("/services/")
+          || currentPath.startsWith("/privacy/")
+          || currentPath.startsWith("/terms/")
+          || currentPath.startsWith("/refund-policy/");
 
         if (!user && !isPublicRoute) {
           navigate("/login", { replace: true });
@@ -159,7 +175,11 @@ export default function App() {
       } catch (error) {
         console.error("Authentication check failed:", error);
         const currentPath = normalizePath(location.pathname);
-        if (!publicRoutes.has(currentPath)) {
+        if (!publicRoutes.has(currentPath)
+          && !currentPath.startsWith("/services/")
+          && !currentPath.startsWith("/privacy/")
+          && !currentPath.startsWith("/terms/")
+          && !currentPath.startsWith("/refund-policy/")) {
           navigate("/login", { replace: true });
         }
       } finally {
@@ -224,6 +244,15 @@ export default function App() {
           <Route path="/mobile" element={<MobileNumber />} />
           <Route path="/userprofile" element={<ProtectedRoute allowRoles={[ROLE.CUSTOMER, ROLE.VENDOR, ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><UserProfile /></ProtectedRoute>} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/services" element={<AllServicesPage />} />
+          <Route path="/services/:slug" element={<ServiceCategoryPage />} />
+          <Route path="/construction" element={<ConstructionPage />} />
+          <Route path="/about" element={<InfoPage page="about" />} />
+          <Route path="/faq" element={<InfoPage page="faq" />} />
+          <Route path="/help" element={<InfoPage page="help" />} />
+          <Route path="/privacy" element={<InfoPage page="privacy" />} />
+          <Route path="/terms" element={<InfoPage page="terms" />} />
+          <Route path="/refund-policy" element={<InfoPage page="refund" />} />
           <Route path="/panditbooking" element={<PanditBooking />} />
           <Route path="/pandit-booking" element={<PanditBooking />} />
           <Route path="/admin/leads" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN, ROLE.STAFF]}><AdminLeads /></ProtectedRoute>} />
@@ -250,7 +279,6 @@ export default function App() {
             path="/notifications"
             element={<ProtectedRoute><SanskaraaNotifications /></ProtectedRoute>}
           />
-          <Route path="/services" element={<Navigate to="/search" replace />} />
           <Route path="/sanskaraashopapp" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

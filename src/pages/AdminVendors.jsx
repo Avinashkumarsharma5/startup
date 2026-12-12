@@ -42,7 +42,7 @@ export default function AdminVendors() {
     }
   };
 
-  const openDocument = async (file) => {
+  const openDocument = async (vendor, file) => {
     if (!file?.path) return;
     try {
       const bucket = file.bucket || "vendor-documents";
@@ -97,7 +97,7 @@ export default function AdminVendors() {
                           key={file.path || `${file.name}-${index}`}
                           type="button"
                           disabled={!file.path}
-                          onClick={() => openDocument(file)}
+                          onClick={() => openDocument(vendor, file)}
                           className="mr-2 mt-1 text-xs font-medium text-amber-700 underline disabled:text-slate-400 disabled:no-underline"
                         >
                           {file.name || file}

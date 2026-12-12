@@ -6,13 +6,10 @@ import toast from "react-hot-toast";
 import { signOut, subscribeToAuthState } from "../../lib/supabaseAuth";
 import { requireSupabase } from "../../lib/supabase";
 import { getCurrentUserProfile, getRoleFromProfile, getVendorApplicationForUser } from "../../lib/roleAccess";
+import { BRAND } from "../../config/brand";
+import { PUBLIC_NAVIGATION } from "../../config/navigation";
 
-const menuItems = [
-  { name: "Find Workers", path: "/search" },
-  { name: "My Bookings", path: "/bookingspage" },
-  { name: "For Workers", path: "/vendor-registration" },
-  { name: "Support", path: "/contact" },
-];
+const menuItems = PUBLIC_NAVIGATION;
 
 export default function Navbar({ onMicClick }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -130,14 +127,14 @@ export default function Navbar({ onMicClick }) {
 
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-orange-100 bg-white shadow-sm">
-              <img src="/images/sanskaraa-logo.png" alt="Sanskaraa" className="h-8 w-8 object-contain" />
+              <img src={BRAND.logo} alt={BRAND.parentBrand} className="h-8 w-8 object-contain" />
             </div>
             <div className="min-w-0 leading-tight">
               <p className="truncate text-[13px] font-extrabold tracking-tight text-[#7A1A1A] sm:text-base">
-                Sanskaraa Services
+                {BRAND.name}
               </p>
               <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-orange-600 sm:text-[10px]">
-                Powered by Sanskaraa
+                Powered by {BRAND.parentBrand}
               </p>
             </div>
           </Link>
