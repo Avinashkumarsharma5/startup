@@ -5,6 +5,7 @@ import { getCurrentUser } from "../lib/supabaseAuth";
 import { fetchProviderBookings, subscribeToProviderBookings, submitBookingQuotation, updateUserBooking } from "../lib/bookings";
 import { startProviderLocationSharing } from "../lib/liveLocations";
 import { calculateProfileCompletion, fetchProviderPortalData, requestProviderPayout, saveProviderWorkingHours } from "../lib/providerPortal";
+import { acceptBookingAssignment, rejectBookingAssignment } from "../modules/bookings/bookingAssignmentService";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -670,7 +671,14 @@ function ProviderBookingCard({ booking, onError, onBookingUpdated }) {
   const transition = async (next) => {
     setBusy(true);
     try {
-      await updateUserBooking(booking.id, { booking_status: next });
+      if (next === "ACCEPTED") {
+        await acceptBookingAssignment(booking.id, `accept:${booking.id}:${Date.now()}`);
+      } else if (next === "REJECTED") {
+        const reason = window.prompt("Reason for declining this assignment (optional):") || null;
+        await rejectBookingAssignment(booking.id, reason);
+      } else {
+        await updateUserBooking(booking.id, { booking_status: next });
+      }
       onError("");
       try {
         await onBookingUpdated?.();

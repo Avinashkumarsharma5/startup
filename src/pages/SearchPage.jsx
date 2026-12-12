@@ -7,6 +7,8 @@ import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
 import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
 import { fetchActiveServiceCategories } from "../modules/services/services.api";
+import { uploadBookingWorkPhotos } from "../modules/bookings/bookingService";
+import { validateBookingCreation } from "../modules/bookings/bookingValidation";
 
 function titleCase(value) {
   return String(value || "")
@@ -27,6 +29,7 @@ export default function SearchPage() {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [workerTypes, setWorkerTypes] = useState([]);
+  const [workPhotos, setWorkPhotos] = useState([]);
   const [searchLocation, setSearchLocation] = useState({
     district: initialDistrict, locationId: "", block: "", panchayat: "", village: "",
     latitude: null, longitude: null, maxDistanceKm: "50",
@@ -121,15 +124,23 @@ export default function SearchPage() {
 
   const submitBooking = async (event) => {
     event.preventDefault();
-    if (!form.address.trim() || !form.problem.trim() || !form.date || !form.district.trim()) {
-      toast.error("Please add the work, address, district and preferred date.");
+    const validationError = validateBookingCreation({
+      service: selectedWorker?.vendor_type,
+      address: form.address,
+      district: form.district,
+      date: form.date,
+      latitude: form.latitude,
+      longitude: form.longitude,
+    });
+    if (validationError || !form.problem.trim()) {
+      toast.error(validationError || "Describe the work required.");
       return;
     }
     setSubmitting(true);
     try {
       const user = await getCurrentUser();
       if (!user) throw new Error("Please sign in to create a booking.");
-      await saveUserBooking({
+      const bookingId = await saveUserBooking({
         type: titleCase(selectedWorker.vendor_type),
         service: titleCase(selectedWorker.vendor_type),
         event: `${titleCase(selectedWorker.vendor_type)} service`,
@@ -152,6 +163,8 @@ export default function SearchPage() {
         pricingType: form.pricingType,
         totalAmount: 0,
       });
+      await uploadBookingWorkPhotos(bookingId, workPhotos);
+      setWorkPhotos([]);
       setSelectedWorker(null);
       toast.success("Booking request submitted. An eligible provider may be assigned automatically; an admin can review or reassign it.");
     } catch (error) {
@@ -299,6 +312,9 @@ export default function SearchPage() {
               <label className="text-sm font-semibold text-slate-700">Preferred time<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
             </div>
             <label className="mt-4 block text-sm font-semibold text-slate-700">Work details<textarea required rows="3" value={form.problem} onChange={(event) => setForm({ ...form, problem: event.target.value })} placeholder="Describe the problem or project..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Work photos <span className="font-normal text-slate-500">(optional, up to 5)</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setWorkPhotos(Array.from(event.target.files || []).slice(0, 5))} className="mt-2 block w-full text-sm" />
+            </label>
             <label className="mt-4 block text-sm font-semibold text-slate-700">Full address<textarea required rows="2" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} placeholder="City" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />

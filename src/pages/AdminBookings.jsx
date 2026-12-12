@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
 import { formatDashboardDate } from "../lib/adminDashboard";
+import { reassignBooking } from "../modules/bookings/bookingAssignmentService";
 
 function mapBooking(row) {
   let details;
@@ -58,11 +59,17 @@ function BookingAssignmentCard({ booking, providers, attempts, onRefresh }) {
     setAssigning(true);
     setError("");
     try {
-      const { error: assignmentError } = await requireSupabase().rpc("assign_booking", {
-        p_booking_id: booking.id,
-        p_provider_id: providerId,
-      });
-      if (assignmentError) throw assignmentError;
+      if (booking.provider_id) {
+        const reason = window.prompt("Reason for reassignment:");
+        if (!reason || reason.trim().length < 3) throw new Error("A reassignment reason is required.");
+        await reassignBooking(booking.id, providerId, reason.trim(), `reassign:${booking.id}:${providerId}`);
+      } else {
+        const { error: assignmentError } = await requireSupabase().rpc("assign_booking", {
+          p_booking_id: booking.id,
+          p_provider_id: providerId,
+        });
+        if (assignmentError) throw assignmentError;
+      }
       toast.success(booking.provider_id ? "Booking reassigned." : "Provider assigned.");
       setProviderId("");
       setMatchesOpen(false);

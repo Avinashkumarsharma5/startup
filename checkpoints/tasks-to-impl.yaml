@@ -22,3 +22,33 @@ traceability:
     status: implemented
   - requirement: Hosted RLS and integration testing
     status: blocked
+
+---
+batch: phase-4-booking-assignment-engine
+status: partially_completed
+tasks:
+  - id: phase4-audit
+    status: implemented
+  - id: phase4-schema
+    status: implemented_not_host_verified
+  - id: phase4-rpcs
+    status: implemented_not_host_verified
+  - id: phase4-services
+    status: implemented
+  - id: phase4-ui
+    status: implemented
+  - id: phase4-tests-docs
+    status: implemented
+  - id: phase4-final
+    status: implemented
+traceability:
+  - requirement: Real service booking and timeline
+    status: implemented
+  - requirement: Atomic provider acceptance and rejection
+    status: implemented
+  - requirement: Assignment expiry and reassignment
+    status: implemented_not_host_verified
+  - requirement: Quotation revision workflow
+    status: implemented
+  - requirement: Hosted RLS and concurrency testing
+    status: blocked

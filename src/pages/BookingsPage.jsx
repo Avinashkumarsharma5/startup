@@ -4,7 +4,6 @@ import toast from "react-hot-toast";
 import { subscribeToAuthState } from "../lib/supabaseAuth";
 import {
   approveBookingQuotation,
-  deleteUserBooking,
   fetchBookingQuotations,
   rejectBookingQuotation,
   subscribeToUserBookings,
@@ -13,6 +12,8 @@ import {
 import { subscribeToBookingLocation } from "../lib/liveLocations";
 import { startBookingPayment } from "../lib/payments";
 import { fetchReviewsForBookings, submitBookingReview } from "../lib/reviews";
+import { requestBookingCancellation, requestBookingReschedule } from "../modules/bookings/cancellationService";
+import { fetchBookingTimeline } from "../modules/bookings/bookingService";
 
 function statusTone(status) {
   if (["Completed"].includes(status)) return "bg-emerald-100 text-emerald-800";
@@ -52,6 +53,7 @@ export default function BookingsPage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [timelines, setTimelines] = useState({});
 
   useEffect(() => {
     let stopBookings;
@@ -85,6 +87,15 @@ export default function BookingsPage() {
             }
           }));
           if (active) setQuotations(Object.fromEntries(entries));
+          const timelineEntries = await Promise.all(rows.map(async (booking) => {
+            try {
+              return [booking.id, await fetchBookingTimeline(booking.id)];
+            } catch (error) {
+              console.error("Could not load booking timeline:", error);
+              return [booking.id, []];
+            }
+          }));
+          if (active) setTimelines(Object.fromEntries(timelineEntries));
         },
         (error) => toast.error(error.message || "Bookings could not be loaded."),
       );
@@ -108,12 +119,26 @@ export default function BookingsPage() {
   };
 
   const cancelBooking = async (booking) => {
-    if (!window.confirm("Cancel this booking request?")) return;
+    const reason = window.prompt("Reason for cancellation:");
+    if (!reason || reason.trim().length < 3) return;
     try {
-      await deleteUserBooking(booking.id);
-      toast.success("Booking cancelled.");
+      await requestBookingCancellation(booking.id, reason.trim());
+      toast.success("Cancellation request submitted for review.");
     } catch (error) {
       toast.error(error.message || "Booking could not be cancelled.");
+    }
+  };
+
+  const rescheduleBooking = async (booking) => {
+    const requestedDate = window.prompt("Requested new date (YYYY-MM-DD):");
+    if (!requestedDate) return;
+    const reason = window.prompt("Reason for rescheduling:");
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await requestBookingReschedule(booking.id, requestedDate, null, reason.trim());
+      toast.success("Reschedule request submitted for review.");
+    } catch (error) {
+      toast.error(error.message || "Reschedule request could not be submitted.");
     }
   };
 
@@ -286,8 +311,23 @@ export default function BookingsPage() {
                 {booking.status === "Pending" && (
                   <div className="mt-4 flex gap-2">
                     <button type="button" onClick={() => setEditing(booking)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Edit details</button>
+                    <button type="button" onClick={() => void rescheduleBooking(booking)} className="rounded-lg border border-blue-300 px-3 py-2 text-xs font-semibold text-blue-700">Reschedule</button>
                     <button type="button" onClick={() => cancelBooking(booking)} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700">Cancel booking</button>
                   </div>
+                )}
+                {(timelines[booking.id]?.length || 0) > 0 && (
+                  <details className="mt-4 rounded-xl border border-slate-100 px-3 py-2">
+                    <summary className="cursor-pointer text-xs font-bold text-slate-700">Status timeline</summary>
+                    <ol className="mt-3 space-y-2">
+                      {timelines[booking.id].map((entry) => (
+                        <li key={entry.id} className="text-xs text-slate-600">
+                          <span className="font-semibold text-slate-800">{String(entry.new_status).replaceAll("_", " ")}</span>
+                          {entry.reason ? ` · ${entry.reason}` : ""}
+                          <time className="ml-2 text-slate-400">{new Date(entry.created_at).toLocaleString("en-IN")}</time>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
                 )}
               </article>
             ))}
