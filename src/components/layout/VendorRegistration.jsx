@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { requireSupabase } from "../../lib/supabase";
 import { getCurrentUser } from "../../lib/supabaseAuth";
 import { createVendorApplication, findExistingVendorApplicationForUser } from "../../lib/vendors";
-import JharkhandDistrictField from "../locations/JharkhandDistrictField";
+import LocationSelector from "../locations/LocationSelector";
 
 function readVendorDraft(key) {
   try {
@@ -183,6 +183,7 @@ export default function VendorRegistration() {
     isAvailable: savedDraft?.isAvailable ?? application?.isAvailable ?? true,
     latitude: savedDraft?.latitude ?? application?.latitude ?? "",
     longitude: savedDraft?.longitude ?? application?.longitude ?? "",
+    state: String(savedDraft?.state ?? application?.state ?? ""),
     district: String(savedDraft?.district ?? application?.district ?? ""),
     locationId: String(savedDraft?.locationId ?? application?.locationId ?? ""),
     block: String(savedDraft?.block ?? application?.block ?? ""),
@@ -621,18 +622,25 @@ export default function VendorRegistration() {
                             <ErrorMessage name="location" component="div" className="text-red-500 text-sm mt-1" />
                           </div>
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <JharkhandDistrictField
+                            <LocationSelector
+                              state={values.state}
                               district={values.district}
                               locationId={values.locationId}
-                              onChange={({ district, locationId }) => {
+                              block={values.block}
+                              panchayat={values.panchayat}
+                              village={values.village}
+                              includeLocality
+                              required
+                              onChange={({ state, district, locationId, block, panchayat, village }) => {
+                                setFieldValue("state", state);
                                 setFieldValue("district", district);
                                 setFieldValue("locationId", locationId);
+                                setFieldValue("block", block);
+                                setFieldValue("panchayat", panchayat);
+                                setFieldValue("village", village);
                               }}
                               className="text-gray-700"
                             />
-                            <Field name="block" placeholder="Block" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
-                            <Field name="panchayat" placeholder="Panchayat" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
-                            <Field name="village" placeholder="Village / City" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
                             <Field name="ward" placeholder="Ward" className="border-2 border-gray-300 p-3 rounded-xl focus:border-amber-500" />
                           </div>
                         </div>

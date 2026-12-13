@@ -85,11 +85,11 @@ export default function AdminSupport() {
     }
   };
 
-  if (loading) return <main className="min-h-screen bg-[#FFF9F2] p-8 text-slate-600">Loading support queue...</main>;
+  if (loading) return <main className="min-h-screen bg-[#FFF2F2] p-8 text-slate-600">Loading support queue...</main>;
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h1 className="text-3xl font-bold text-[#7A1A1A]">Support queue</h1>
+        <h1 className="text-3xl font-bold text-[#171717]">Support queue</h1>
         <p className="mt-2 text-sm text-slate-600">Customer tickets are visible only to the ticket owner and operations roles.</p>
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -122,7 +122,7 @@ export default function AdminSupport() {
                 {["RESOLVED", "CLOSED"].includes(selected.status) ? <p className="border-t border-slate-100 pt-3 text-sm text-slate-500">Reopen the ticket to continue the conversation.</p> : (
                   <form onSubmit={sendReply} className="flex gap-2 border-t border-slate-100 pt-3">
                     <input required maxLength={4000} value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Reply to customer..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-                    <button disabled={saving || !reply.trim()} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-bold text-white disabled:opacity-60">Send</button>
+                    <button disabled={saving || !reply.trim()} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-bold text-white disabled:opacity-60">Send</button>
                   </form>
                 )}
               </>

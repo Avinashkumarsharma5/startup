@@ -53,10 +53,10 @@ export default function ContractorDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Contractor operations</p>
-        <h1 className="mt-2 text-3xl font-bold text-[#7A1A1A]">Teams</h1>
+        <h1 className="mt-2 text-3xl font-bold text-[#171717]">Teams</h1>
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           <form onSubmit={submitTeam} className="rounded-2xl border border-orange-100 bg-white p-5">
             <h2 className="font-bold">Create team</h2>
@@ -65,7 +65,7 @@ export default function ContractorDashboard() {
               <textarea value={teamForm.description} onChange={(e) => setTeamForm({ ...teamForm, description: e.target.value })} placeholder="Description" className="rounded-xl border border-slate-200 px-3 py-2.5" />
               <select value={teamForm.teamType} onChange={(e) => setTeamForm({ ...teamForm, teamType: e.target.value })} className="rounded-xl border border-slate-200 px-3 py-2.5">{["INDIVIDUAL_CONTRACTOR","SMALL_TEAM","LARGE_TEAM","LABOUR_SUPPLIER","CONSTRUCTION_CONTRACTOR"].map((value) => <option key={value}>{value}</option>)}</select>
               <input type="number" min="1" max="500" value={teamForm.capacity} onChange={(e) => setTeamForm({ ...teamForm, capacity: e.target.value })} className="rounded-xl border border-slate-200 px-3 py-2.5" />
-              <button type="submit" className="rounded-xl bg-[#7A1A1A] px-4 py-3 font-bold text-white">Create team</button>
+              <button type="submit" className="rounded-xl bg-[#171717] px-4 py-3 font-bold text-white">Create team</button>
             </div>
           </form>
           <form onSubmit={submitInvite} className="rounded-2xl border border-orange-100 bg-white p-5">
@@ -76,7 +76,7 @@ export default function ContractorDashboard() {
               <input required value={inviteForm.memberId} onChange={(e) => setInviteForm({ ...inviteForm, memberId: e.target.value })} placeholder="Worker profile/user UUID" className="rounded-xl border border-slate-200 px-3 py-2.5" />
               <input value={inviteForm.skills} onChange={(e) => setInviteForm({ ...inviteForm, skills: e.target.value })} placeholder="Skills, comma separated" className="rounded-xl border border-slate-200 px-3 py-2.5" />
               <select value={inviteForm.role} onChange={(e) => setInviteForm({ ...inviteForm, role: e.target.value })} className="rounded-xl border border-slate-200 px-3 py-2.5"><option>MEMBER</option><option>LEADER</option></select>
-              <button type="submit" className="rounded-xl border border-[#7A1A1A] px-4 py-3 font-bold text-[#7A1A1A]">Send invitation</button>
+              <button type="submit" className="rounded-xl border border-[#171717] px-4 py-3 font-bold text-[#171717]">Send invitation</button>
             </div>
           </form>
         </div>

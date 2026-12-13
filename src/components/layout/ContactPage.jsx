@@ -50,7 +50,7 @@ import {
 
 // ---------------- CONFIG ----------------
 // ---------------- BRANDING COLORS ----------------
-const PRIMARY = "#7A1A1A";
+const PRIMARY = "#171717";
 const ACCENT = "#FFD7A3";
 
 // ---------------- STORAGE HELPERS ----------------
@@ -98,7 +98,7 @@ const MobileHeader = ({ currentStep, goToStep, toggleMenu }) => (
             <ArrowLeft size={20} />
           </button>
         ) : (
-          <div className="w-10 h-10 bg-gradient-to-br from-[#7A1A1A] to-[#A52A2A] rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-br from-[#171717] to-[#F47D84] rounded-lg flex items-center justify-center">
             <MessageSquare size={20} className="text-white" />
           </div>
         )}
@@ -196,12 +196,12 @@ const ProgressSteps = ({ currentStep, steps }) => (
             <div key={step.id} className="flex flex-col items-center relative">
               <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border-2 text-xs sm:text-base ${
                 currentStep >= step.id 
-                  ? 'bg-[#7A1A1A] border-[#7A1A1A] text-white' 
+                  ? 'bg-[#171717] border-[#171717] text-white' 
                   : 'bg-white border-gray-300 text-gray-400'
               }`}>
                 {currentStep > step.id ? <Check size={14} className="sm:w-4 sm:h-4" /> : step.icon}
               </div>
-              <span className={`mt-1 sm:mt-2 text-xs sm:text-sm font-medium ${currentStep >= step.id ? 'text-[#7A1A1A]' : 'text-gray-500'}`}>
+              <span className={`mt-1 sm:mt-2 text-xs sm:text-sm font-medium ${currentStep >= step.id ? 'text-[#171717]' : 'text-gray-500'}`}>
                 {step.label}
               </span>
               <span className="hidden sm:block text-xs text-gray-400 mt-1">{step.description}</span>
@@ -284,7 +284,7 @@ const MobileBottomNav = ({ goToStep, state, updateState }) => (
     <div className="flex justify-around items-center h-16">
       <button
         onClick={() => goToStep(1)}
-        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 1 ? 'text-[#7A1A1A]' : 'text-gray-500'}`}
+        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 1 ? 'text-[#171717]' : 'text-gray-500'}`}
       >
         <Home size={20} />
         <span className="text-xs mt-1">Home</span>
@@ -292,7 +292,7 @@ const MobileBottomNav = ({ goToStep, state, updateState }) => (
       
       <button
         onClick={() => goToStep(2)}
-        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 2 ? 'text-[#7A1A1A]' : 'text-gray-500'}`}
+        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 2 ? 'text-[#171717]' : 'text-gray-500'}`}
       >
         <FileText size={20} />
         <span className="text-xs mt-1">New Ticket</span>
@@ -300,7 +300,7 @@ const MobileBottomNav = ({ goToStep, state, updateState }) => (
       
       <button
         onClick={() => goToStep(4)}
-        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 4 ? 'text-[#7A1A1A]' : 'text-gray-500'}`}
+        className={`flex flex-col items-center justify-center p-2 ${state.currentStep === 4 ? 'text-[#171717]' : 'text-gray-500'}`}
       >
         <Search size={20} />
         <span className="text-xs mt-1">Track</span>
@@ -534,7 +534,7 @@ export default function ContactPage() {
       label: "Track Ticket",
       icon: Search,
       action: () => goToStep(4),
-      color: "from-[#7A1A1A] to-[#A52A2A]",
+      color: "from-[#171717] to-[#F47D84]",
       highlight: false,
     },
   ];
@@ -617,12 +617,12 @@ export default function ContactPage() {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="bg-white rounded-2xl sm:rounded-3xl shadow-lg sm:shadow-xl border border-orange-200 p-5 sm:p-8 text-center">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#7A1A1A] mb-2 sm:mb-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#171717] mb-2 sm:mb-3">
               Sanskaraa Help & Support
             </h1>
             
             {/* Emotional Connect Text */}
-            <p className="text-[#7A1A1A] font-medium text-base sm:text-lg mb-4 sm:mb-6">
+            <p className="text-[#171717] font-medium text-base sm:text-lg mb-4 sm:mb-6">
               Worker booking, quotation, payment ya complaint — hum turant madad karte hain।
             </p>
             
@@ -660,7 +660,7 @@ export default function ContactPage() {
                 className="mb-6 sm:mb-8"
               >
                 <div className="bg-white rounded-2xl p-5 sm:p-6 md:p-8 shadow-lg">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-[#7A1A1A] mb-4 sm:mb-6 text-center">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-[#171717] mb-4 sm:mb-6 text-center">
                     How can we help you today?
                   </h2>
                   
@@ -720,7 +720,7 @@ export default function ContactPage() {
                   <div className="hidden sm:flex justify-center mt-6">
                     <button
                       onClick={() => goToStep(4)}
-                      className="text-[#7A1A1A] font-medium hover:text-[#A52A2A] transition-colors flex items-center gap-2"
+                      className="text-[#171717] font-medium hover:text-[#F47D84] transition-colors flex items-center gap-2"
                     >
                       Already have a ticket? Track status
                       <ChevronRight size={16} />
@@ -741,7 +741,7 @@ export default function ContactPage() {
               >
                 <div className="bg-white rounded-2xl p-5 sm:p-6 md:p-8 shadow-lg">
                   <div className="flex items-center justify-between mb-4 sm:mb-6">
-                    <h2 className="text-xl sm:text-2xl font-semibold text-[#7A1A1A]">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-[#171717]">
                       Raise Support Ticket
                     </h2>
                     <button
@@ -764,7 +764,7 @@ export default function ContactPage() {
                           onChange={(e) => setFormData({...formData, name: e.target.value})}
                           required
                           placeholder="Enter your name"
-                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
+                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none transition"
                         />
                       </div>
                       <div>
@@ -777,7 +777,7 @@ export default function ContactPage() {
                           type="email"
                           required
                           placeholder="Enter your email"
-                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
+                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none transition"
                         />
                         <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
                           <Shield size={10} />
@@ -796,7 +796,7 @@ export default function ContactPage() {
                           value={formData.category}
                           onChange={(e) => setFormData({...formData, category: e.target.value})}
                           required
-                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
+                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none transition"
                         >
                           <option value="">Select Category</option>
                           <option>Worker Booking</option>
@@ -814,7 +814,7 @@ export default function ContactPage() {
                           value={formData.priority}
                           onChange={(e) => setFormData({...formData, priority: e.target.value})}
                           required
-                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
+                          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none transition"
                         >
                           <option value="Low">Low</option>
                           <option value="Normal">Normal</option>
@@ -839,7 +839,7 @@ export default function ContactPage() {
                         required
                         minLength="10"
                         placeholder="Please provide detailed information about your issue..."
-                        className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none transition"
+                        className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none transition"
                       />
                       {/* Microcopy Example */}
                       <p className="text-xs text-gray-500 mt-1">
@@ -870,8 +870,8 @@ export default function ContactPage() {
                         onDrop={handleDrop}
                         className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 ${
                           isDragOver 
-                            ? 'border-[#7A1A1A] bg-orange-50 shadow-md' 
-                            : 'border-gray-300 hover:border-[#7A1A1A] hover:bg-orange-50 hover:shadow-md'
+                            ? 'border-[#171717] bg-orange-50 shadow-md' 
+                            : 'border-gray-300 hover:border-[#171717] hover:bg-orange-50 hover:shadow-md'
                         }`}
                       >
                         <Upload className="mx-auto mb-3 text-gray-400 sm:w-8 sm:h-8" size={28} />
@@ -903,7 +903,7 @@ export default function ContactPage() {
                         className={`w-full py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg flex items-center justify-center gap-3 transition-all ${
                           state.isLoading || formData.message.length < 10
                             ? 'bg-gray-300 cursor-not-allowed text-gray-500'
-                            : 'bg-gradient-to-r from-[#7A1A1A] to-[#A52A2A] text-white hover:opacity-90 hover:shadow-lg'
+                            : 'bg-gradient-to-r from-[#171717] to-[#F47D84] text-white hover:opacity-90 hover:shadow-lg'
                         }`}
                       >
                         {state.isLoading ? (
@@ -941,7 +941,7 @@ export default function ContactPage() {
                     <CheckCircle className="text-green-500 sm:w-10 sm:h-10" size={32} />
                   </div>
                   
-                  <h2 className="text-xl sm:text-2xl font-semibold text-[#7A1A1A] mb-2 sm:mb-3">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-[#171717] mb-2 sm:mb-3">
                     Ticket Created Successfully!
                   </h2>
                   
@@ -950,7 +950,7 @@ export default function ContactPage() {
                       <div className="flex justify-between items-center">
                         <span className="text-gray-600 text-sm">Ticket ID:</span>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-[#7A1A1A] text-sm sm:text-base">
+                          <span className="font-mono font-bold text-[#171717] text-sm sm:text-base">
                             {state.activeTicket.ticketId}
                           </span>
                           <button
@@ -958,7 +958,7 @@ export default function ContactPage() {
                               navigator.clipboard.writeText(state.activeTicket.ticketId);
                               showNotification("Ticket ID copied!");
                             }}
-                            className="text-xs sm:text-sm text-[#7A1A1A] underline flex items-center gap-1"
+                            className="text-xs sm:text-sm text-[#171717] underline flex items-center gap-1"
                           >
                             <Copy size={12} /> Copy
                           </button>
@@ -993,7 +993,7 @@ export default function ContactPage() {
                         });
                         handleTrackTicket();
                       }}
-                      className="bg-[#7A1A1A] text-white px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 justify-center text-sm sm:text-base"
+                      className="bg-[#171717] text-white px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 justify-center text-sm sm:text-base"
                     >
                       <Eye size={18} />
                       Track This Ticket
@@ -1023,7 +1023,7 @@ export default function ContactPage() {
                     {/* Left Side - Tracking */}
                     <div className="lg:flex-1 p-4 sm:p-6 lg:border-r">
                       <div className="flex items-center justify-between mb-4 sm:mb-6">
-                        <h2 className="text-xl sm:text-2xl font-semibold text-[#7A1A1A]">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-[#171717]">
                           Track Your Ticket
                         </h2>
                         <button
@@ -1043,14 +1043,14 @@ export default function ContactPage() {
                             value={state.trackingId}
                             onChange={(e) => updateState({ trackingId: e.target.value })}
                             placeholder="Enter Ticket ID"
-                            className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none"
+                            className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none"
                             onKeyPress={(e) => e.key === 'Enter' && handleTrackTicket()}
                           />
                         </div>
                         <button
                           onClick={handleTrackTicket}
                           disabled={state.isLoading || !state.trackingId}
-                          className="bg-[#7A1A1A] text-white px-5 py-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center text-sm sm:text-base"
+                          className="bg-[#171717] text-white px-5 py-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center text-sm sm:text-base"
                         >
                           {state.isLoading ? (
                             <Loader2 className="animate-spin" size={18} />
@@ -1125,7 +1125,7 @@ export default function ContactPage() {
                                     (state.trackedTicket.status === "Open" && index === 0) ||
                                     (state.trackedTicket.status === "In Progress" && index <= 1) ||
                                     (state.trackedTicket.status === "Resolved")
-                                      ? 'bg-[#7A1A1A] text-white'
+                                      ? 'bg-[#171717] text-white'
                                       : 'bg-gray-200 text-gray-400'
                                   }`}>
                                     {index + 1}
@@ -1149,7 +1149,7 @@ export default function ContactPage() {
                           {/* Chat Toggle */}
                           <button
                             onClick={() => updateState({ chatOpen: !state.chatOpen })}
-                            className="w-full bg-gradient-to-r from-[#7A1A1A] to-[#A52A2A] text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity text-sm sm:text-base"
+                            className="w-full bg-gradient-to-r from-[#171717] to-[#F47D84] text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity text-sm sm:text-base"
                           >
                             <MessageSquare size={18} />
                             {state.chatOpen ? "Close Chat" : "Open Chat for This Ticket"}
@@ -1163,7 +1163,7 @@ export default function ContactPage() {
                           action={
                             <button
                               onClick={() => updateState({ trackingId: "" })}
-                              className="text-[#7A1A1A] font-medium hover:underline text-sm"
+                              className="text-[#171717] font-medium hover:underline text-sm"
                             >
                               Try another Ticket ID
                             </button>
@@ -1192,7 +1192,7 @@ export default function ContactPage() {
                               </button>
                               <button
                                 onClick={() => goToStep(2)}
-                                className="bg-[#7A1A1A] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity text-sm"
+                                className="bg-[#171717] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity text-sm"
                               >
                                 Create New Ticket
                               </button>
@@ -1248,7 +1248,7 @@ export default function ContactPage() {
                                   <div
                                     className={`max-w-[85%] rounded-2xl p-3 ${
                                       msg.sender === "user"
-                                        ? "bg-[#7A1A1A] text-white rounded-br-none"
+                                        ? "bg-[#171717] text-white rounded-br-none"
                                         : "bg-white text-gray-800 rounded-bl-none border"
                                     }`}
                                   >
@@ -1291,12 +1291,12 @@ export default function ContactPage() {
                               onChange={(e) => setNewMessage(e.target.value)}
                               onKeyPress={(e) => e.key === "Enter" && sendChatMessage()}
                               placeholder="Type your message..."
-                              className="flex-1 p-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7A1A1A] focus:border-[#7A1A1A] outline-none"
+                              className="flex-1 p-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#171717] focus:border-[#171717] outline-none"
                             />
                             <button
                               onClick={sendChatMessage}
                               disabled={!newMessage.trim()}
-                              className="bg-[#7A1A1A] text-white p-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="bg-[#171717] text-white p-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Send size={18} />
                             </button>
@@ -1334,11 +1334,11 @@ export default function ContactPage() {
             </div>
             
             <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
-              <Shield className="text-[#7A1A1A] sm:w-5 sm:h-5" size={16} />
+              <Shield className="text-[#171717] sm:w-5 sm:h-5" size={16} />
               <span className="font-semibold text-gray-700 text-sm sm:text-base">Your Data is Secure</span>
             </div>
             
-            <p className="text-base sm:text-lg font-semibold text-[#7A1A1A] mb-2">
+            <p className="text-base sm:text-lg font-semibold text-[#171717] mb-2">
               🙏 Ārambh se Sampūrṇ tak, har kadam mein saath
             </p>
             <p className="text-gray-600 text-sm sm:text-base max-w-2xl mx-auto mb-4">

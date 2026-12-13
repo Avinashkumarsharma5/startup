@@ -6,31 +6,44 @@ module.exports = {
 
       // Sanskaraa Brand Colors
       colors: {
-        royalRed: "#7A1A1A",
-        gold: "#E8C871",
-        goldDark: "#D4A455",
-        goldLight: "#F3E5AB",
-        darkBg: "#1a0505",
-        offWhite: "#d4bd78ff",
-        stone: "#5A3E2B"
+        royalRed: "#171717",
+        gold: "#F47D84",
+        goldDark: "#DA5F68",
+        goldLight: "#FFE5E6",
+        darkBg: "#171717",
+        offWhite: "#FFF2F2",
+        stone: "#5E5555",
+        orange: {
+          50: "#FFF7F5",
+          100: "#FFE5E6",
+          200: "#FFD1D4",
+          300: "#FFB9BF",
+          400: "#FF9DA5",
+          500: "#F47D84",
+          600: "#E66B74",
+          700: "#CC525E",
+          800: "#A9424D",
+          900: "#71313B",
+        },
       },
 
       // Brand Fonts
       fontFamily: {
-        serif: ["Playfair Display", "serif"],
-        body: ["Inter", "Poppins", "sans-serif"],
+        heading: ["DM Serif Display", "Georgia", "serif"],
+        serif: ["DM Serif Display", "Georgia", "serif"],
+        body: ["Inter", "sans-serif"],
       },
 
       backgroundImage: {
         "sanskaraa-pattern":
           "url('https://i.ibb.co/P6VZxGq/gold-pattern.png')",
         "gradient-royal":
-          "linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(122,26,26,0.9))",
+          "linear-gradient(135deg, #fbd9db, #ffe6e2)",
       },
 
       boxShadow: {
-        gold: "0 4px 15px rgba(232,200,113,0.35)",
-        royal: "0 2px 10px rgba(122,26,26,0.4)",
+        gold: "0 4px 15px rgba(244,125,132,0.25)",
+        royal: "0 2px 10px rgba(23,23,23,0.12)",
       },
 
       animation: {

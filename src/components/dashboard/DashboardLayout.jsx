@@ -30,18 +30,18 @@ export default function DashboardLayout({ title, role, links = [], children }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   return (
-    <div className="min-h-screen bg-[#FFF9F2]">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="fixed left-4 top-20 z-[70] rounded-xl bg-[#7A1A1A] p-2 text-white lg:hidden" aria-label="Toggle dashboard menu">
+    <div className="min-h-screen bg-[#FFF2F2]">
+      <button type="button" onClick={() => setOpen((value) => !value)} className="fixed left-4 top-20 z-[70] rounded-xl bg-[#171717] p-2 text-white lg:hidden" aria-label="Toggle dashboard menu">
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
       <aside className={`fixed bottom-0 left-0 top-16 z-[65] w-64 border-r border-orange-100 bg-white p-4 shadow-sm transition-transform lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="rounded-2xl bg-[#7A1A1A] p-4 text-white">
+        <div className="rounded-2xl bg-[#171717] p-4 text-white">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-200">{role}</p>
           <p className="mt-1 font-bold">Dashboard</p>
         </div>
         <nav className="mt-4 space-y-1">
           {links.map((link) => (
-            <Link key={link.path} to={link.path} onClick={() => setOpen(false)} className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${location.pathname === link.path ? "bg-orange-50 text-[#7A1A1A]" : "text-slate-600 hover:bg-slate-50"}`}>
+            <Link key={link.path} to={link.path} onClick={() => setOpen(false)} className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${location.pathname === link.path ? "bg-orange-50 text-[#171717]" : "text-slate-600 hover:bg-slate-50"}`}>
               {link.label}
             </Link>
           ))}

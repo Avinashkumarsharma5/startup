@@ -11,7 +11,6 @@ import Home from "./pages/Home";
 import Auth from "./components/auth/Auth";
 import BookingsPage from "./pages/BookingsPage";
 import UserProfile from "./pages/UserProfile";
-import VoiceAssistant from "./pages/VoiceAssistant";
 import SearchPage from "./pages/SearchPage";
 import PanditBooking from "./pages/PanditBooking";
 import ServiceProviderProfile from "./pages/ServiceProviderProfile";
@@ -114,7 +113,6 @@ function ProtectedRoute({
 export default function App() {
   const location = useLocation();
 
-  const [micOpen, setMicOpen] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
   const navigate = useNavigate();
@@ -212,9 +210,6 @@ export default function App() {
     location.pathname.toLowerCase()
   );
 
-  const handleMicClick = () => setMicOpen(true);
-  const handleMicClose = () => setMicOpen(false);
-
   // 🔥 Loader Overlay (Top Priority)
   if (showLoader || !authChecked) {
     return <SanskaraaLoader />;
@@ -230,7 +225,7 @@ export default function App() {
         </div>
       )}
 
-      {!hideLayout && <Navbar onMicClick={handleMicClick} />}
+      {!hideLayout && <Navbar />}
 
       <main className="flex-grow relative">
         <Routes>
@@ -281,7 +276,7 @@ export default function App() {
           <Route path="/admin/vendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
           <Route path="/admin/services" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminServices /></ProtectedRoute>} />
           <Route path="/AdminVendors" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><AdminVendors /></ProtectedRoute>} />
-          <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><Suspense fallback={<div className="min-h-screen bg-[#FFF9F2] p-8 text-slate-700">Loading analytics...</div>}><AdminAnalytics /></Suspense></ProtectedRoute>} />
+          <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={[ROLE.ADMIN, ROLE.SUPER_ADMIN]}><Suspense fallback={<div className="min-h-screen bg-[#FFF2F2] p-8 text-slate-700">Loading analytics...</div>}><AdminAnalytics /></Suspense></ProtectedRoute>} />
           <Route
             path="/service-provider/profile"
             element={<ProtectedRoute allowRoles={[ROLE.VENDOR, ROLE.PANDIT]} requireVendorApproved><ServiceProviderProfile /></ProtectedRoute>}
@@ -301,8 +296,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
-        {/* Voice Assistant */}
-        {micOpen && <VoiceAssistant onClose={handleMicClose} />}
       </main>
 
       {!hideLayout && <BottomNavbar />}

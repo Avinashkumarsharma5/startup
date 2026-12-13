@@ -116,9 +116,9 @@ export default function LeadForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`rounded-3xl border border-[#E8D19B] bg-white p-5 shadow-sm ${className}`}>
+    <form onSubmit={handleSubmit} className={`rounded-3xl border border-[#F2DDDE] bg-white p-5 shadow-sm ${className}`}>
       <div className="mb-5">
-        <div className="flex items-center gap-2 text-[#7A1A1A]">
+        <div className="flex items-center gap-2 text-[#171717]">
           <MessageSquare className="h-5 w-5" />
           <span className="text-sm font-semibold uppercase tracking-[0.12em]">Lead form</span>
         </div>
@@ -262,7 +262,7 @@ export default function LeadForm({
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-full bg-[#7A1A1A] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9a1e1e] disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-full bg-[#171717] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? "Submitting..." : "Get a Quote"}
         </button>

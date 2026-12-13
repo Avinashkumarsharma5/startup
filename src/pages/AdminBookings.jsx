@@ -92,7 +92,7 @@ function BookingAssignmentCard({ booking, providers, attempts, onRefresh }) {
     <article className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-bold text-[#7A1A1A]">{booking.service || "Service booking"}</h2>
+          <h2 className="font-bold text-[#171717]">{booking.service || "Service booking"}</h2>
           <p className="mt-1 flex items-center gap-1 text-sm text-slate-600">
             <CalendarDays className="h-4 w-4" />
             {booking.event_date || "Date flexible"}{booking.start_time ? ` · ${String(booking.start_time).slice(0, 5)}` : ""}
@@ -140,7 +140,7 @@ function BookingAssignmentCard({ booking, providers, attempts, onRefresh }) {
       {canAssign && (
         <div className="mt-4">
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={loadingMatches} onClick={() => void loadMatches()} className="rounded-lg border border-orange-300 px-3 py-2 text-sm font-semibold text-[#800000] disabled:opacity-50">
+            <button type="button" disabled={loadingMatches} onClick={() => void loadMatches()} className="rounded-lg border border-orange-300 px-3 py-2 text-sm font-semibold text-[#171717] disabled:opacity-50">
               {loadingMatches ? "Finding matches..." : matchesOpen ? "Refresh matches" : "Find matching providers"}
             </button>
             {booking.provider_id && <span className="self-center text-xs text-slate-500">Reassignment is allowed before work starts.</span>}
@@ -173,7 +173,7 @@ function BookingAssignmentCard({ booking, providers, attempts, onRefresh }) {
                       {otherCandidates.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
                     </optgroup>}
                   </select>
-                  <button type="button" disabled={!providerId || assigning} onClick={() => void assignProvider()} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                  <button type="button" disabled={!providerId || assigning} onClick={() => void assignProvider()} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                     {assigning ? "Assigning..." : booking.provider_id ? "Reassign provider" : "Assign provider"}
                   </button>
                 </div>
@@ -184,7 +184,7 @@ function BookingAssignmentCard({ booking, providers, attempts, onRefresh }) {
                     <option value="">Select available provider for override</option>
                     {candidates.map((provider) => <option key={provider.user_id} value={provider.user_id}>{provider.business_name} · {provider.vendor_type}</option>)}
                   </select>
-                  <button type="button" disabled={!providerId || assigning} onClick={() => void assignProvider()} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                  <button type="button" disabled={!providerId || assigning} onClick={() => void assignProvider()} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                     {assigning ? "Assigning..." : booking.provider_id ? "Reassign provider" : "Assign provider"}
                   </button>
                 </div>
@@ -274,15 +274,15 @@ export default function AdminBookings() {
   });
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-20 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-20 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link to="/admin/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#800000]"><ArrowLeft className="h-4 w-4" /> Admin dashboard</Link>
-            <h1 className="mt-2 text-3xl font-bold text-[#7A1A1A]">Booking assignment queue</h1>
+            <Link to="/admin/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717]"><ArrowLeft className="h-4 w-4" /> Admin dashboard</Link>
+            <h1 className="mt-2 text-3xl font-bold text-[#171717]">Booking assignment queue</h1>
             <p className="mt-1 text-sm text-slate-600">New requests, location-aware provider matches, acceptance state and reassignment history.</p>
           </div>
-          <button type="button" onClick={() => void loadQueue()} className="inline-flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-[#800000]">
+          <button type="button" onClick={() => void loadQueue()} className="inline-flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-[#171717]">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
         </header>

@@ -1,3 +1,64 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    background: #fbd9db;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    background-color: #fbd9db;
+    background-image:
+      radial-gradient(ellipse at 8% 2%, rgba(255, 255, 255, 0.62), transparent 38%),
+      radial-gradient(ellipse at 94% 10%, rgba(255, 192, 194, 0.55), transparent 34%),
+      linear-gradient(125deg, #fbd9db 0%, #ffe6e2 52%, #f8dfe2 100%);
+    background-attachment: fixed;
+    color: #171717;
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "DM Serif Display", Georgia, serif;
+    font-weight: 400;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  ::selection {
+    background: #ffd5d8;
+    color: #171717;
+  }
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+main.min-h-screen,
+div.min-h-screen {
+  background-color: #fbd9db;
+  background-image: inherit;
+  background-attachment: fixed;
+}

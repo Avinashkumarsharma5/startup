@@ -62,22 +62,22 @@ export default function AdminVendors() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] p-4 md:p-8">
+    <main className="min-h-screen bg-[#FFF2F2] p-4 md:p-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex items-center gap-3">
-          <ShieldAlert className="h-8 w-8 text-[#7A1A1A]" />
+          <ShieldAlert className="h-8 w-8 text-[#171717]" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">Admin</p>
-            <h1 className="text-3xl font-bold text-[#7A1A1A]">Vendor Approvals</h1>
+            <h1 className="text-3xl font-bold text-[#171717]">Vendor Approvals</h1>
           </div>
         </div>
 
         {loading ? (
           <p className="rounded-2xl bg-white p-6 text-slate-600">Loading applications...</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[#E8D19B] bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-[#F2DDDE] bg-white">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#FFF7E2]">
+              <thead className="bg-[#FFF2F2]">
                 <tr>
                   <th className="px-4 py-3">Vendor</th>
                   <th className="px-4 py-3">Type</th>

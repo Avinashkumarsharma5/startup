@@ -96,20 +96,20 @@ export default function AdminAnalytics() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 py-8 text-slate-800 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 py-8 text-slate-800 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">Operations finance</p>
-            <h1 className="mt-1 text-3xl font-bold text-[#7A1A1A]">Business analytics</h1>
+            <h1 className="mt-1 text-3xl font-bold text-[#171717]">Business analytics</h1>
             <p className="mt-2 text-sm text-slate-600">All financial totals are derived from recorded payment and payout ledger entries.</p>
           </div>
-          <button type="button" onClick={() => void loadData()} disabled={loading} className="flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-[#7A1A1A] disabled:opacity-50">
+          <button type="button" onClick={() => void loadData()} disabled={loading} className="flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-[#171717] disabled:opacity-50">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
           <nav className="flex gap-2 text-sm font-semibold">
-            <Link to="/admin/dashboard" className="rounded-lg bg-white px-3 py-2 text-[#7A1A1A]">Dashboard</Link>
-            <Link to="/admin/bookings" className="rounded-lg bg-white px-3 py-2 text-[#7A1A1A]">Booking queue</Link>
+            <Link to="/admin/dashboard" className="rounded-lg bg-white px-3 py-2 text-[#171717]">Dashboard</Link>
+            <Link to="/admin/bookings" className="rounded-lg bg-white px-3 py-2 text-[#171717]">Booking queue</Link>
           </nav>
         </header>
 
@@ -126,21 +126,21 @@ export default function AdminAnalytics() {
               {metrics.map(([label, value]) => (
                 <article key={label} className="rounded-2xl border border-orange-100 bg-white p-4">
                   <p className="text-sm text-slate-500">{label}</p>
-                  <p className="mt-2 text-2xl font-bold text-[#7A1A1A]">{typeof value === "string" && value.endsWith("%") ? value : money(value)}</p>
+                  <p className="mt-2 text-2xl font-bold text-[#171717]">{typeof value === "string" && value.endsWith("%") ? value : money(value)}</p>
                 </article>
               ))}
               <article className="rounded-2xl border border-orange-100 bg-white p-4">
                 <p className="text-sm text-slate-500">Pending payment count</p>
-                <p className="mt-2 text-2xl font-bold text-[#7A1A1A]">{Number(analytics.pendingPaymentCount || 0).toLocaleString("en-IN")}</p>
+                <p className="mt-2 text-2xl font-bold text-[#171717]">{Number(analytics.pendingPaymentCount || 0).toLocaleString("en-IN")}</p>
               </article>
             </section>
 
             <section className="mt-6 rounded-2xl border border-orange-100 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-bold text-[#7A1A1A]">Sales</h2>
+                <h2 className="text-xl font-bold text-[#171717]">Sales</h2>
                 <div className="flex gap-2">
                   {[["dailySales", "Daily"], ["weeklySales", "Weekly"], ["monthlySales", "Monthly"]].map(([value, label]) => (
-                    <button key={value} type="button" onClick={() => setPeriod(value)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${period === value ? "bg-[#7A1A1A] text-white" : "bg-orange-50 text-[#7A1A1A]"}`}>{label}</button>
+                    <button key={value} type="button" onClick={() => setPeriod(value)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${period === value ? "bg-[#171717] text-white" : "bg-orange-50 text-[#171717]"}`}>{label}</button>
                   ))}
                 </div>
               </div>
@@ -159,7 +159,7 @@ export default function AdminAnalytics() {
 
             <div className="mt-6 grid gap-6 xl:grid-cols-2">
               <section className="rounded-2xl border border-orange-100 bg-white p-5">
-                <h2 className="text-xl font-bold text-[#7A1A1A]">Vendor performance</h2>
+                <h2 className="text-xl font-bold text-[#171717]">Vendor performance</h2>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[560px] text-left text-sm">
                     <thead><tr className="border-b text-slate-500"><th className="py-2">Provider</th><th>Completed</th><th>Paid GMV</th><th>Avg. rating</th></tr></thead>
@@ -173,7 +173,7 @@ export default function AdminAnalytics() {
                 </div>
               </section>
               <section className="rounded-2xl border border-orange-100 bg-white p-5">
-                <h2 className="text-xl font-bold text-[#7A1A1A]">District operations</h2>
+                <h2 className="text-xl font-bold text-[#171717]">District operations</h2>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[480px] text-left text-sm">
                     <thead><tr className="border-b text-slate-500"><th className="py-2">District</th><th>Bookings</th><th>Completed</th><th>Paid GMV</th></tr></thead>
@@ -189,7 +189,7 @@ export default function AdminAnalytics() {
             </div>
 
             <section className="mt-6 rounded-2xl border border-orange-100 bg-white p-5">
-              <h2 className="text-xl font-bold text-[#7A1A1A]">Vendor payout settlements</h2>
+              <h2 className="text-xl font-bold text-[#171717]">Vendor payout settlements</h2>
               <p className="mt-1 text-sm text-slate-600">Mark a request paid only after the external settlement is confirmed. This screen records status; it does not transfer funds.</p>
               <div className="mt-4 space-y-3">
                 {payoutRequests.filter((request) => !["PAID", "FAILED"].includes(request.status)).map((request) => (
@@ -200,7 +200,7 @@ export default function AdminAnalytics() {
                     </select>
                     <input name="external_reference" defaultValue={request.external_reference || ""} maxLength="120" placeholder="Settlement reference" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="operations_note" defaultValue={request.operations_note || ""} maxLength="500" placeholder="Operations note" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-                    <button type="submit" disabled={savingId === request.id} className="rounded-lg bg-[#7A1A1A] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{savingId === request.id ? "Saving..." : "Update"}</button>
+                    <button type="submit" disabled={savingId === request.id} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{savingId === request.id ? "Saving..." : "Update"}</button>
                   </form>
                 ))}
                 {!payoutRequests.some((request) => !["PAID", "FAILED"].includes(request.status)) && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No open payout requests.</p>}

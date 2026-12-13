@@ -47,7 +47,7 @@ export default function ContentDashboard() {
           <input required value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} placeholder="URL slug" className="rounded-xl border border-slate-200 px-3 py-2.5" />
           <textarea value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} rows="5" placeholder="Page content" className="rounded-xl border border-slate-200 px-3 py-2.5 sm:col-span-2" />
         </div>
-        <button type="submit" className="mt-4 rounded-xl bg-[#7A1A1A] px-4 py-2.5 text-sm font-bold text-white">Save draft</button>
+        <button type="submit" className="mt-4 rounded-xl bg-[#171717] px-4 py-2.5 text-sm font-bold text-white">Save draft</button>
       </form>
       <section className="mt-6 rounded-2xl border border-orange-100 bg-white p-5">
         <h2 className="font-black">Pages</h2>

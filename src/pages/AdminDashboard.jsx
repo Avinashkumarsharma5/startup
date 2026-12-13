@@ -79,14 +79,14 @@ export default function AdminDashboard() {
     ...(role === "SUPER_ADMIN" ? [{ label: "User Roles", path: "/admin/users", icon: ShieldCheck }] : []),
   ];
 
-  if (loading) return <div className="min-h-screen bg-[#FFF9F2] p-8 text-slate-700">Loading admin dashboard...</div>;
+  if (loading) return <div className="min-h-screen bg-[#FFF2F2] p-8 text-slate-700">Loading admin dashboard...</div>;
   if (error) {
     return (
-      <div className="min-h-screen bg-[#FFF9F2] p-8">
+      <div className="min-h-screen bg-[#FFF2F2] p-8">
         <div className="mx-auto max-w-xl rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
           <h1 className="text-xl font-bold">Dashboard unavailable</h1>
           <p className="mt-2 text-sm">{error}</p>
-          <button type="button" onClick={loadDashboard} className="mt-4 rounded-full bg-[#7A1A1A] px-4 py-2 text-sm font-semibold text-white">
+          <button type="button" onClick={loadDashboard} className="mt-4 rounded-full bg-[#171717] px-4 py-2 text-sm font-semibold text-white">
             Retry
           </button>
         </div>
@@ -116,11 +116,11 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFF9F2] text-slate-800">
-      <button type="button" onClick={() => setSidebarOpen(!sidebarOpen)} className="fixed left-4 top-4 z-40 rounded-xl bg-[#7A1A1A] p-2 text-white lg:hidden">
+    <div className="min-h-screen bg-[#FFF2F2] text-slate-800">
+      <button type="button" onClick={() => setSidebarOpen(!sidebarOpen)} className="fixed left-4 top-4 z-40 rounded-xl bg-[#171717] p-2 text-white lg:hidden">
         {sidebarOpen ? <X /> : <Menu />}
       </button>
-      <aside className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-30 w-64 border-r border-[#E8D19B] bg-[#7A1A1A] p-5 text-white transition-transform lg:translate-x-0`}>
+      <aside className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-30 w-64 border-r border-[#F2DDDE] bg-[#171717] p-5 text-white transition-transform lg:translate-x-0`}>
         <div className="mb-8 flex items-center gap-3">
           <img src="/images/sanskaraa-logo.png" alt="Sanskaraa" className="h-10 w-10 rounded-full bg-white p-1" />
           <div><p className="font-bold">Sanskaraa</p><p className="text-xs text-orange-200">Admin Console</p></div>
@@ -138,9 +138,9 @@ export default function AdminDashboard() {
       </aside>
 
       <main className="lg:ml-64">
-        <header className="flex items-center justify-between border-b border-[#E8D19B] bg-white px-5 py-4 pl-16 lg:pl-8">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">Admin Dashboard</p><h1 className="text-2xl font-bold text-[#7A1A1A]">Good day, {adminProfile?.name || "Administrator"}</h1></div>
-          <div className="flex items-center gap-3"><Bell className="h-5 w-5 text-slate-500" /><button type="button" onClick={loadDashboard} className="rounded-full border border-slate-200 p-2"><RefreshCw className="h-4 w-4" /></button><div className="rounded-full bg-[#7A1A1A] px-3 py-2 text-sm font-semibold text-white">{role}</div></div>
+        <header className="flex items-center justify-between border-b border-[#F2DDDE] bg-white px-5 py-4 pl-16 lg:pl-8">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">Admin Dashboard</p><h1 className="text-2xl font-bold text-[#171717]">Good day, {adminProfile?.name || "Administrator"}</h1></div>
+          <div className="flex items-center gap-3"><Bell className="h-5 w-5 text-slate-500" /><button type="button" onClick={loadDashboard} className="rounded-full border border-slate-200 p-2"><RefreshCw className="h-4 w-4" /></button><div className="rounded-full bg-[#171717] px-3 py-2 text-sm font-semibold text-white">{role}</div></div>
         </header>
 
         <div className="p-5 lg:p-8">
@@ -154,15 +154,15 @@ export default function AdminDashboard() {
 
           <div className="mt-8 grid gap-6 xl:grid-cols-2">
             <DashboardList title="Recent Leads" icon={Users} rows={data.recentLeads} empty="No leads yet." render={(row) => <><b>{row.name || "Unnamed lead"}</b><span>{row.service || "General enquiry"} · {row.status || "NEW"}</span><small>{formatDashboardDate(row.createdAt)}</small></>} />
-            <DashboardList title="Recent Bookings" icon={CalendarCheck} rows={data.recentBookings} empty="No bookings yet." render={(row) => <div className="flex w-full flex-wrap items-center justify-between gap-2"><div className="flex flex-col"><b>{row.service || row.name || "Booking"}</b><span>{row.bookingStatus || row.status || "PENDING"}</span><small>{formatDashboardDate(row.createdAt)}</small></div>{["ADMIN", "SUPER_ADMIN"].includes(role) && <Link to="/admin/bookings" className="rounded-lg border border-orange-200 px-3 py-1.5 text-xs font-semibold text-[#800000]">Manage assignments</Link>}</div>} />
+            <DashboardList title="Recent Bookings" icon={CalendarCheck} rows={data.recentBookings} empty="No bookings yet." render={(row) => <div className="flex w-full flex-wrap items-center justify-between gap-2"><div className="flex flex-col"><b>{row.service || row.name || "Booking"}</b><span>{row.bookingStatus || row.status || "PENDING"}</span><small>{formatDashboardDate(row.createdAt)}</small></div>{["ADMIN", "SUPER_ADMIN"].includes(role) && <Link to="/admin/bookings" className="rounded-lg border border-orange-200 px-3 py-1.5 text-xs font-semibold text-[#171717]">Manage assignments</Link>}</div>} />
             <DashboardList title="Pending Vendor Approvals" icon={ShieldCheck} rows={data.pendingVendors} empty="No pending approvals." render={(row) => <><b>{row.name || "Unnamed vendor"}</b><span>{row.vendorType || "Vendor"}</span><small>{formatDashboardDate(row.submittedAt)}</small></>} />
             <DashboardList title="Today's Follow-ups" icon={Bell} rows={data.followUpsToday} empty="No follow-ups today." render={(row) => <><b>{row.name || "Lead"}</b><span>{row.service || "Enquiry"}</span><small>{row.nextFollowUpAt || "Today"}</small></>} />
           </div>
 
-          <div className="mt-8 rounded-2xl border border-[#E8D19B] bg-white p-5">
-            <h2 className="mb-4 text-lg font-bold text-[#7A1A1A]">Quick Actions</h2>
+          <div className="mt-8 rounded-2xl border border-[#F2DDDE] bg-white p-5">
+            <h2 className="mb-4 text-lg font-bold text-[#171717]">Quick Actions</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[["Booking Queue", "/admin/bookings"], ["Manage Leads", "/admin/leads"], ["Support Queue", "/admin/support"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/bookings" && path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF7E2] px-4 py-3 text-center text-sm font-semibold text-[#7A1A1A] hover:bg-[#FBE9B5]">{label}</Link>)}
+              {[["Booking Queue", "/admin/bookings"], ["Manage Leads", "/admin/leads"], ["Support Queue", "/admin/support"], ["Approve Vendors", "/admin/vendors"], ["View Analytics", "/admin/analytics"], ["Manage User Roles", "/admin/users"]].filter(([, path]) => (path !== "/admin/bookings" && path !== "/admin/vendors" && path !== "/admin/analytics" || ["ADMIN", "SUPER_ADMIN"].includes(role)) && (path !== "/admin/users" || role === "SUPER_ADMIN")).map(([label, path]) => <Link key={path} to={path} className="rounded-xl bg-[#FFF2F2] px-4 py-3 text-center text-sm font-semibold text-[#171717] hover:bg-[#FFD5D8]">{label}</Link>)}
             </div>
           </div>
         </div>
@@ -173,8 +173,8 @@ export default function AdminDashboard() {
 
 function DashboardList({ title, icon: Icon, rows, empty, render }) {
   return (
-    <section className="rounded-2xl border border-[#E8D19B] bg-white p-5">
-      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#7A1A1A]"><Icon className="h-5 w-5" /> {title}</h2>
+    <section className="rounded-2xl border border-[#F2DDDE] bg-white p-5">
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#171717]"><Icon className="h-5 w-5" /> {title}</h2>
       <div className="space-y-3">
         {rows.length ? rows.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm">{render(row)}</div>) : <p className="text-sm text-slate-500">{empty}</p>}
       </div>

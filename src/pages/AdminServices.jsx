@@ -89,10 +89,10 @@ export default function AdminServices() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Administration</p>
-        <h1 className="mt-2 text-3xl font-bold text-[#7A1A1A]">Service Management</h1>
+        <h1 className="mt-2 text-3xl font-bold text-[#171717]">Service Management</h1>
         {loading ? <p className="mt-6 rounded-2xl bg-white p-5">Loading...</p> : (
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             <form onSubmit={createCategory} className="rounded-2xl border border-orange-100 bg-white p-5">
@@ -105,7 +105,7 @@ export default function AdminServices() {
                   <input value={categoryForm.icon} onChange={(e) => setCategoryForm({ ...categoryForm, icon: e.target.value })} placeholder="Icon key" className="rounded-xl border border-slate-200 px-3 py-2.5" />
                   <input type="number" value={categoryForm.sortOrder} onChange={(e) => setCategoryForm({ ...categoryForm, sortOrder: e.target.value })} placeholder="Display order" className="rounded-xl border border-slate-200 px-3 py-2.5" />
                 </div>
-                <button type="submit" className="rounded-xl bg-[#7A1A1A] px-4 py-3 font-bold text-white">Create category</button>
+                <button type="submit" className="rounded-xl bg-[#171717] px-4 py-3 font-bold text-white">Create category</button>
               </div>
             </form>
             <form onSubmit={createService} className="rounded-2xl border border-orange-100 bg-white p-5">
@@ -119,7 +119,7 @@ export default function AdminServices() {
                   <select value={serviceForm.pricingType} onChange={(e) => setServiceForm({ ...serviceForm, pricingType: e.target.value })} className="rounded-xl border border-slate-200 px-3 py-2.5">{["FIXED","HOURLY","DAILY","PER_SQUARE_FOOT","PER_PROJECT","INSPECTION_REQUIRED","QUOTATION_REQUIRED"].map((value) => <option key={value}>{value}</option>)}</select>
                   <input type="number" min="0" value={serviceForm.basePrice} onChange={(e) => setServiceForm({ ...serviceForm, basePrice: e.target.value })} placeholder="Base price" className="rounded-xl border border-slate-200 px-3 py-2.5" />
                 </div>
-                <button type="submit" className="rounded-xl bg-[#7A1A1A] px-4 py-3 font-bold text-white">Create service</button>
+                <button type="submit" className="rounded-xl bg-[#171717] px-4 py-3 font-bold text-white">Create service</button>
               </div>
             </form>
           </div>

@@ -27,14 +27,14 @@ export default function AllServicesPage() {
     return () => { active = false; };
   }, []);
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-28 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-28 pt-24 sm:px-6">
       <Helmet>
         <title>Services | Sanskaraa</title>
         <meta name="description" content="Explore local skilled workers and service categories across Jharkhand." />
       </Helmet>
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">Local marketplace</p>
-        <h1 className="mt-2 text-3xl font-bold text-[#7A1A1A] sm:text-4xl">Choose a service</h1>
+        <h1 className="mt-2 text-3xl font-bold text-[#171717] sm:text-4xl">Choose a service</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Search approved worker profiles and submit a booking request for your location.</p>
         {loading ? (
           <p className="mt-8 rounded-2xl border border-orange-100 bg-white p-6 text-sm text-slate-500">Loading service categories...</p>
@@ -56,7 +56,7 @@ export default function AllServicesPage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-700"><Icon className="h-6 w-6" /></span>
                 <h2 className="mt-5 text-lg font-bold text-slate-900">{category.name}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{category.description}</p>
-                <span className="mt-4 inline-block text-sm font-bold text-orange-700 group-hover:text-[#7A1A1A]">Explore service →</span>
+                <span className="mt-4 inline-block text-sm font-bold text-orange-700 group-hover:text-[#171717]">Explore service →</span>
               </button>
             );
           })}

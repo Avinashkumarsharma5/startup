@@ -173,13 +173,13 @@ export default function SanskaraaNotifications() {
       <div className="mx-auto max-w-4xl">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="rounded-full bg-[#C19A6B] p-2"><Bell className="h-6 w-6 text-white" /></div>
+            <div className="rounded-full bg-[#F47D84] p-2"><Bell className="h-6 w-6 text-white" /></div>
             <h1 className="text-2xl font-bold">Notifications</h1>
             {unreadCount > 0 && <span className="rounded-full bg-red-500 px-2 py-1 text-xs text-white">{unreadCount}</span>}
           </div>
           <div className="flex gap-3">
-            {unreadCount > 0 && <button type="button" onClick={() => void markAllAsRead()} className="rounded-xl bg-[#C19A6B] px-4 py-2 text-sm text-white hover:opacity-90">Mark all read</button>}
-            {notifications.length > 0 && <button type="button" onClick={() => void clearAllNotifications()} className="flex items-center gap-1 rounded-xl border border-[#C19A6B] px-4 py-2 text-sm hover:bg-[#C19A6B]/10"><Trash2 className="h-4 w-4" /> Clear all</button>}
+            {unreadCount > 0 && <button type="button" onClick={() => void markAllAsRead()} className="rounded-xl bg-[#F47D84] px-4 py-2 text-sm text-white hover:opacity-90">Mark all read</button>}
+            {notifications.length > 0 && <button type="button" onClick={() => void clearAllNotifications()} className="flex items-center gap-1 rounded-xl border border-[#F47D84] px-4 py-2 text-sm hover:bg-[#F47D84]/10"><Trash2 className="h-4 w-4" /> Clear all</button>}
           </div>
         </header>
 
@@ -187,7 +187,7 @@ export default function SanskaraaNotifications() {
 
         <div className="mb-6 flex flex-wrap justify-center gap-2">
           {["All", "Booking", "Order", "Vendor", "Payment", "Notification"].map((tab) => (
-            <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? "border-transparent bg-[#C19A6B] text-white shadow" : "border-[#C19A6B] hover:bg-[#C19A6B]/10"}`}>
+            <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? "border-transparent bg-[#F47D84] text-white shadow" : "border-[#F47D84] hover:bg-[#F47D84]/10"}`}>
               {tab === "All" ? "🔔" : tab === "Booking" ? "🙏" : tab === "Order" ? "📦" : tab === "Vendor" ? "🏪" : tab === "Payment" ? "💳" : "🔔"} {tab}
             </button>
           ))}
@@ -203,7 +203,7 @@ export default function SanskaraaNotifications() {
           <div className="space-y-4">
             <AnimatePresence>
               {filteredNotifications.map((note) => (
-                <motion.article key={note.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={`rounded-2xl border-l-4 bg-white p-4 shadow-sm ${note.read ? "border-l-[#C19A6B]" : "border-l-green-500 ring-1 ring-[#C19A6B]/20"}`}>
+                <motion.article key={note.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={`rounded-2xl border-l-4 bg-white p-4 shadow-sm ${note.read ? "border-l-[#F47D84]" : "border-l-green-500 ring-1 ring-[#F47D84]/20"}`}>
                   <div className="flex items-start gap-3">
                     <button type="button" onClick={() => void openRelatedPage(note)} className="min-w-0 flex-1 text-left">
                       <h2 className="flex items-center gap-2 text-lg font-semibold">{note.title || "Sanskaraa update"}{!note.read && <span className="h-2 w-2 rounded-full bg-red-500" />}</h2>
@@ -212,7 +212,7 @@ export default function SanskaraaNotifications() {
                     </button>
                     <button type="button" aria-label="Delete notification" onClick={() => void deleteNotification(note)} className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"><X className="h-4 w-4" /></button>
                   </div>
-                  {(note.category === "Booking" || note.category === "Order") && <button type="button" onClick={() => void openRelatedPage(note)} className="ml-11 mt-2 text-sm font-medium text-[#C19A6B] underline">View {note.category.toLowerCase()} details</button>}
+                  {(note.category === "Booking" || note.category === "Order") && <button type="button" onClick={() => void openRelatedPage(note)} className="ml-11 mt-2 text-sm font-medium text-[#F47D84] underline">View {note.category.toLowerCase()} details</button>}
                 </motion.article>
               ))}
             </AnimatePresence>

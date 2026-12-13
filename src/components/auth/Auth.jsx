@@ -153,12 +153,12 @@ export default function Auth() {
         className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-orange-100 bg-white shadow-[0_24px_70px_-35px_rgba(122,26,26,0.35)]"
         aria-labelledby="auth-title"
       >
-        <div className="h-2 bg-gradient-to-r from-[#7A1A1A] via-orange-500 to-amber-400" />
+        <div className="h-2 bg-gradient-to-r from-[#171717] via-orange-500 to-amber-400" />
         <div className="px-6 py-8 sm:px-9 sm:py-10">
           <div className="text-center">
             <img src="/images/sanskaraa-logo.png" alt="" className="mx-auto h-16 w-16 object-contain" />
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-orange-700">Sanskaraa Services</p>
-            <h1 id="auth-title" className="mt-2 text-3xl font-bold tracking-tight text-[#7A1A1A]">
+            <h1 id="auth-title" className="mt-2 text-3xl font-bold tracking-tight text-[#171717]">
               {isSignUp ? "Create your account" : "Welcome back"}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -249,7 +249,7 @@ export default function Auth() {
 
             {!isSignUp && (
               <div className="flex justify-end">
-                <Link to="/forget-password" className="text-sm font-semibold text-orange-700 hover:text-[#7A1A1A] hover:underline">
+                <Link to="/forget-password" className="text-sm font-semibold text-orange-700 hover:text-[#171717] hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -258,7 +258,7 @@ export default function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7A1A1A] px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#641414] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#222222] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : null}
               {loading ? "Please wait..." : isSignUp ? "Create account" : "Sign in"}

@@ -75,19 +75,19 @@ export default function AdminLeads() {
   const sources = ["ALL", ...new Set(leads.map((lead) => lead.source).filter(Boolean))];
 
   if (loading) {
-    return <div className="min-h-screen bg-[#FFF9F2] p-6 text-slate-700">Loading leads...</div>;
+    return <div className="min-h-screen bg-[#FFF2F2] p-6 text-slate-700">Loading leads...</div>;
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#FFF9F2] p-6">
+      <div className="min-h-screen bg-[#FFF2F2] p-6">
         <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
           <h1 className="text-xl font-bold">Lead dashboard unavailable</h1>
           <p className="mt-2 text-sm">{error}</p>
           <button
             type="button"
             onClick={fetchData}
-            className="mt-4 rounded-full bg-[#7A1A1A] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-4 rounded-full bg-[#171717] px-4 py-2 text-sm font-semibold text-white"
           >
             Retry
           </button>
@@ -97,14 +97,14 @@ export default function AdminLeads() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9F2] p-4 md:p-8">
+    <div className="min-h-screen bg-[#FFF2F2] p-4 md:p-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">CRM</p>
-            <h1 className="text-3xl font-bold text-[#7A1A1A]">Lead Management</h1>
+            <h1 className="text-3xl font-bold text-[#171717]">Lead Management</h1>
           </div>
-          <div className="rounded-full border border-[#E8D19B] bg-white px-4 py-2 text-sm font-medium text-slate-700">
+          <div className="rounded-full border border-[#F2DDDE] bg-white px-4 py-2 text-sm font-medium text-slate-700">
             {stats.total} total leads
           </div>
         </div>
@@ -117,14 +117,14 @@ export default function AdminLeads() {
             ["Booked", stats.booked, "bg-emerald-50 text-emerald-700"],
             ["Conversion", `${stats.conversion}%`, "bg-violet-50 text-violet-700"],
           ].map(([label, value, styles]) => (
-            <div key={label} className={`rounded-2xl border border-[#E8D19B] p-4 ${styles}`}>
+            <div key={label} className={`rounded-2xl border border-[#F2DDDE] p-4 ${styles}`}>
               <p className="text-sm font-medium opacity-75">{label}</p>
               <p className="mt-2 text-2xl font-bold">{value}</p>
             </div>
           ))}
         </div>
 
-        <div className="mb-6 grid gap-3 rounded-2xl border border-[#E8D19B] bg-white p-4 md:grid-cols-7">
+        <div className="mb-6 grid gap-3 rounded-2xl border border-[#F2DDDE] bg-white p-4 md:grid-cols-7">
           <label className="md:col-span-2 relative flex items-center">
             <Search className="absolute left-3 h-4 w-4 text-slate-400" />
             <input
@@ -171,10 +171,10 @@ export default function AdminLeads() {
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#E8D19B] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-[#F2DDDE] bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#FFF7E2] text-slate-700">
+              <thead className="bg-[#FFF2F2] text-slate-700">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Customer</th>
                   <th className="px-4 py-3 font-semibold">Service</th>
@@ -187,7 +187,7 @@ export default function AdminLeads() {
               </thead>
               <tbody>
                 {leads.map((lead) => (
-                  <tr key={lead.id} onClick={() => setSelectedLead(lead)} className="cursor-pointer border-t border-slate-100 hover:bg-[#FFFDF8]">
+                  <tr key={lead.id} onClick={() => setSelectedLead(lead)} className="cursor-pointer border-t border-slate-100 hover:bg-[#FFF2F2]">
                     <td className="px-4 py-3">
                       <div className="font-semibold text-slate-800">{lead.name || "Unnamed lead"}</div>
                       <div className="mt-1 text-xs text-slate-500">{lead.phone || "No phone"}</div>
@@ -210,15 +210,15 @@ export default function AdminLeads() {
         </div>
 
         {selectedLead && (
-          <div className="mt-6 rounded-2xl border border-[#E8D19B] bg-white p-5 shadow-sm">
+          <div className="mt-6 rounded-2xl border border-[#F2DDDE] bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24D]">Lead details</p>
-                <h2 className="text-2xl font-bold text-[#7A1A1A]">{selectedLead.name}</h2>
+                <h2 className="text-2xl font-bold text-[#171717]">{selectedLead.name}</h2>
               </div>
 
               <div className="flex gap-2">
-                <a href={`tel:${selectedLead.phone || "+916201486202"}`} className="inline-flex items-center gap-2 rounded-full bg-[#7A1A1A] px-3 py-2 text-xs font-semibold text-white">
+                <a href={`tel:${selectedLead.phone || "+916201486202"}`} className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-3 py-2 text-xs font-semibold text-white">
                   <Phone className="h-4 w-4" /> Call
                 </a>
                 <a href={`https://wa.me/${selectedLead.phone ? selectedLead.phone.replace(/\D/g, "") : "916201486202"}?text=${encodeURIComponent("Namaste, I am following up on my enquiry for " + selectedLead.service + ".")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">

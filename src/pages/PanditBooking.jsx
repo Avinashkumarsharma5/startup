@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
 import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
-import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
+import LocationSelector from "../components/locations/LocationSelector";
 
 export default function PanditBooking() {
   const navigate = useNavigate();
@@ -98,9 +98,9 @@ export default function PanditBooking() {
         <title>Book Pandit Ji | Sanskaraa</title>
         <meta name="description" content="Find approved Pandit Ji profiles and submit a local puja or ritual booking request." />
       </Helmet>
-      <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+      <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <div className="rounded-3xl bg-gradient-to-r from-[#7A1A1A] to-[#C27A36] p-6 text-white shadow-lg sm:p-8">
+        <div className="rounded-3xl bg-gradient-to-r from-[#171717] to-[#C27A36] p-6 text-white shadow-lg sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-100">Verified religious services</p>
           <h1 className="mt-2 text-3xl font-bold">Book Pandit Ji</h1>
           <p className="mt-3 max-w-2xl text-sm text-orange-50">Choose an approved Pandit Ji and submit your ritual, date and location for admin matching.</p>
@@ -125,7 +125,7 @@ export default function PanditBooking() {
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-700"><UserRound className="h-6 w-6" /></div>
                     <div>
-                      <h2 className="font-bold text-[#7A1A1A]">{pandit.business_name}</h2>
+                      <h2 className="font-bold text-[#171717]">{pandit.business_name}</h2>
                       <p className="text-xs text-slate-500">Verified Pandit Ji</p>
                     </div>
                   </div>
@@ -133,7 +133,7 @@ export default function PanditBooking() {
                 </div>
                 <p className="mt-4 text-sm text-slate-600">{pandit.description || "Approved local Pandit Ji profile."}</p>
                 <p className="mt-3 flex items-center gap-1 text-sm text-slate-500"><MapPin className="h-4 w-4" /> {[pandit.service_area, pandit.city, pandit.district].filter(Boolean).join(", ") || "Service area not set"}</p>
-                <button type="button" onClick={() => setSelected(pandit)} className="mt-5 w-full rounded-xl bg-[#800000] px-4 py-3 text-sm font-bold text-white">Request booking</button>
+                <button type="button" onClick={() => setSelected(pandit)} className="mt-5 w-full rounded-xl bg-[#171717] px-4 py-3 text-sm font-bold text-white">Request booking</button>
               </article>
             ))}
           </div>
@@ -144,7 +144,7 @@ export default function PanditBooking() {
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
           <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6">
             <div className="flex items-start justify-between">
-              <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-orange-700">Booking request</p><h2 className="mt-1 text-xl font-bold text-[#7A1A1A]">{selected.business_name}</h2></div>
+              <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-orange-700">Booking request</p><h2 className="mt-1 text-xl font-bold text-[#171717]">{selected.business_name}</h2></div>
               <button type="button" onClick={() => setSelected(null)} className="text-slate-500">Close</button>
             </div>
             <label className="mt-5 block text-sm font-semibold text-slate-700">Ritual / puja<input required value={form.ritual} onChange={(event) => setForm({ ...form, ritual: event.target.value })} placeholder="Griha Pravesh, Vivah, Satyanarayan, etc." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>
@@ -155,14 +155,22 @@ export default function PanditBooking() {
             <textarea required rows="2" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} placeholder="Full address" className="mt-4 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} placeholder="City" className="rounded-xl border border-slate-200 px-3 py-2.5" />
-              <JharkhandDistrictField
+              <LocationSelector
+                state={form.state}
                 district={form.district}
                 locationId={form.locationId}
-                onChange={({ district, locationId }) => setForm((current) => ({ ...current, district, locationId }))}
+                block={form.block}
+                panchayat={form.panchayat}
+                village={form.village}
+                includeLocality
+                required
+                onChange={({ state, district, locationId, block, panchayat, village }) => setForm((current) => ({
+                  ...current, state, district, locationId, block, panchayat, village,
+                }))}
               />
               <input value={form.pincode} onChange={(event) => setForm({ ...form, pincode: event.target.value })} placeholder="PIN code" className="rounded-xl border border-slate-200 px-3 py-2.5" />
             </div>
-            <button type="submit" disabled={submitting} className="mt-5 w-full rounded-xl bg-[#800000] px-4 py-3 font-bold text-white disabled:opacity-60">{submitting ? "Submitting..." : "Submit request"}</button>
+            <button type="submit" disabled={submitting} className="mt-5 w-full rounded-xl bg-[#171717] px-4 py-3 font-bold text-white disabled:opacity-60">{submitting ? "Submitting..." : "Submit request"}</button>
           </form>
         </div>
       )}

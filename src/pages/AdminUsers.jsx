@@ -79,11 +79,11 @@ export default function AdminUsers() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-12 pt-24 text-slate-800 sm:px-8">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-12 pt-24 text-slate-800 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C19A6B]">{normalizeRole(profile?.role) || "SUPER_ADMIN"}</p><h1 className="text-3xl font-bold text-[#7A1A1A]">User role management</h1><p className="mt-1 text-sm text-slate-600">Role changes are verified and audited by Supabase.</p></div>
-          <button type="button" onClick={() => void loadUsers()} disabled={loading} className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-[#7A1A1A] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F47D84]">{normalizeRole(profile?.role) || "SUPER_ADMIN"}</p><h1 className="text-3xl font-bold text-[#171717]">User role management</h1><p className="mt-1 text-sm text-slate-600">Role changes are verified and audited by Supabase.</p></div>
+          <button type="button" onClick={() => void loadUsers()} disabled={loading} className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-[#171717] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
         </header>
 
         <section className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
@@ -101,7 +101,7 @@ export default function AdminUsers() {
                     <td className="px-4 py-3"><p className="font-semibold">{user.name || "Unnamed user"}</p><p className="text-xs text-slate-500">{user.email}</p></td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600">{user.id}</td>
                     <td className="px-4 py-3"><select aria-label={`Role for ${user.email || user.id}`} value={draftRoles[user.id] || user.role} onChange={(event) => setDraftRoles((current) => ({ ...current, [user.id]: event.target.value }))} className="rounded-lg border border-slate-200 bg-white px-3 py-2">{ROLES.map((role) => <option key={role} value={role}>{role}</option>)}</select></td>
-                    <td className="px-4 py-3"><button type="button" disabled={savingId === user.id || draftRoles[user.id] === user.role} onClick={() => void saveRole(user)} className="flex items-center gap-2 rounded-lg bg-[#7A1A1A] px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"><Save className="h-3.5 w-3.5" /> {savingId === user.id ? "Saving…" : "Save role"}</button></td>
+                    <td className="px-4 py-3"><button type="button" disabled={savingId === user.id || draftRoles[user.id] === user.role} onClick={() => void saveRole(user)} className="flex items-center gap-2 rounded-lg bg-[#171717] px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"><Save className="h-3.5 w-3.5" /> {savingId === user.id ? "Saving…" : "Save role"}</button></td>
                   </tr>)}
                   {!filteredUsers.length && <tr><td colSpan={4} className="p-8 text-center text-slate-500">No users match this search.</td></tr>}
                 </tbody>
@@ -111,7 +111,7 @@ export default function AdminUsers() {
         </section>
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
-          <div className="border-b border-slate-100 p-4"><h2 className="font-semibold text-[#7A1A1A]">Privileged role audit log</h2><p className="mt-1 text-xs text-slate-500">Latest 100 role changes.</p></div>
+          <div className="border-b border-slate-100 p-4"><h2 className="font-semibold text-[#171717]">Privileged role audit log</h2><p className="mt-1 text-xs text-slate-500">Latest 100 role changes.</p></div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">When</th><th className="px-4 py-3">Actor</th><th className="px-4 py-3">Target</th><th className="px-4 py-3">Change</th><th className="px-4 py-3">Action</th></tr></thead>

@@ -100,7 +100,7 @@ export default function ResetPassword() {
       </div>
 
       <section className="relative w-full max-w-md rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_24px_70px_-35px_rgba(122,26,26,0.35)] sm:p-9" aria-labelledby="reset-password-title">
-        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#7A1A1A]">
+        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#171717]">
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           Back to sign in
         </Link>
@@ -110,7 +110,7 @@ export default function ResetPassword() {
             <KeyRound aria-hidden="true" className="h-7 w-7" />
           </div>
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-orange-700">Account recovery</p>
-          <h1 id="reset-password-title" className="mt-2 text-3xl font-bold text-[#7A1A1A]">Set a new password</h1>
+          <h1 id="reset-password-title" className="mt-2 text-3xl font-bold text-[#171717]">Set a new password</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600">Choose a strong password you have not used for this account before.</p>
         </div>
 
@@ -124,7 +124,7 @@ export default function ResetPassword() {
             <p role="alert" className="text-sm leading-6 text-amber-900">
               {sessionError || "This reset link is invalid or expired. Request a fresh link to choose a new password."}
             </p>
-            <Link to="/forget-password" className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#7A1A1A] px-5 py-3 text-sm font-bold text-white hover:bg-[#641414]">
+            <Link to="/forget-password" className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#171717] px-5 py-3 text-sm font-bold text-white hover:bg-[#222222]">
               Request a new reset link
             </Link>
           </div>
@@ -184,7 +184,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7A1A1A] px-4 py-3.5 font-bold text-white transition hover:bg-[#641414] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 py-3.5 font-bold text-white transition hover:bg-[#222222] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : null}
               {loading ? "Updating password..." : "Update password"}

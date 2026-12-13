@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { requireSupabase } from "../lib/supabase";
 import { getCurrentUser } from "../lib/supabaseAuth";
 import { saveUserBooking } from "../lib/bookings";
-import JharkhandDistrictField from "../components/locations/JharkhandDistrictField";
+import LocationSelector from "../components/locations/LocationSelector";
 import { fetchActiveServiceCategories } from "../modules/services/services.api";
 import { uploadBookingWorkPhotos } from "../modules/bookings/bookingService";
 import { validateBookingCreation } from "../modules/bookings/bookingValidation";
@@ -20,6 +20,7 @@ export default function SearchPage() {
   const initialParams = new URLSearchParams(window.location.search);
   const initialQuery = initialParams.get("query") || "";
   const initialDistrict = initialParams.get("district") || "";
+  const initialState = initialParams.get("state") || (initialDistrict ? "Jharkhand" : "");
   const [query, setQuery] = useState(initialQuery);
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +32,7 @@ export default function SearchPage() {
   const [workerTypes, setWorkerTypes] = useState([]);
   const [workPhotos, setWorkPhotos] = useState([]);
   const [searchLocation, setSearchLocation] = useState({
-    district: initialDistrict, locationId: "", block: "", panchayat: "", village: "",
+    state: initialState, district: initialDistrict, locationId: "", block: "", panchayat: "", village: "",
     latitude: null, longitude: null, maxDistanceKm: "50",
   });
   const [form, setForm] = useState({
@@ -49,6 +50,13 @@ export default function SearchPage() {
   }, []);
 
   useEffect(() => {
+    if (searchLocation.state && !searchLocation.district) {
+      setWorkers([]);
+      setSearchError("");
+      setLoading(false);
+      return undefined;
+    }
+
     let active = true;
     const timer = window.setTimeout(async () => {
       try {
@@ -81,7 +89,7 @@ export default function SearchPage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [query, searchLocation]);
+  }, [query, searchLocation, searchLocation.state, searchLocation.district]);
 
   const results = workers;
 
@@ -110,7 +118,7 @@ export default function SearchPage() {
     setForm((current) => ({
       ...current,
       city: worker.city || current.city,
-      state: worker.state || current.state,
+      state: searchLocation.state || worker.state || current.state,
       pincode: worker.pincode || current.pincode,
       district: searchLocation.district || worker.district || current.district,
       locationId: searchLocation.locationId || current.locationId,
@@ -181,7 +189,7 @@ export default function SearchPage() {
         <title>Search Local Services | Sanskaraa</title>
         <meta name="description" content="Search approved local workers and professionals across Jharkhand." />
       </Helmet>
-      <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+      <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="rounded-3xl bg-gradient-to-r from-orange-600 to-amber-500 p-6 text-white shadow-lg sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-100">Verified local services</p>
@@ -224,20 +232,24 @@ export default function SearchPage() {
               type="button"
               onClick={() => requestLocation((latitude, longitude) => setSearchLocation((current) => ({ ...current, latitude, longitude })))}
               disabled={locating}
-              className="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#800000] disabled:opacity-60"
+              className="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#171717] disabled:opacity-60"
             >
               {locating ? "Getting location..." : searchLocation.latitude == null ? "Use my location" : "Update my location"}
             </button>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <JharkhandDistrictField
+            <LocationSelector
+              state={searchLocation.state}
               district={searchLocation.district}
               locationId={searchLocation.locationId}
-              onChange={({ district, locationId }) => setSearchLocation((current) => ({ ...current, district, locationId }))}
+              block={searchLocation.block}
+              panchayat={searchLocation.panchayat}
+              village={searchLocation.village}
+              includeLocality
+              onChange={({ state, district, locationId, block, panchayat, village }) => setSearchLocation((current) => ({
+                ...current, state, district, locationId, block, panchayat, village,
+              }))}
             />
-            <input value={searchLocation.block} onChange={(event) => setSearchLocation((current) => ({ ...current, block: event.target.value }))} placeholder="Block" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <input value={searchLocation.panchayat} onChange={(event) => setSearchLocation((current) => ({ ...current, panchayat: event.target.value }))} placeholder="Panchayat" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <input value={searchLocation.village} onChange={(event) => setSearchLocation((current) => ({ ...current, village: event.target.value }))} placeholder="Village / city" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             <label className="text-xs font-semibold text-slate-600">
               Max search distance
               <select value={searchLocation.maxDistanceKm} onChange={(event) => setSearchLocation((current) => ({ ...current, maxDistanceKm: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
@@ -251,7 +263,12 @@ export default function SearchPage() {
 
         {searchError && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Worker search is temporarily unavailable: {searchError}</p>}
 
-        {loading ? (
+        {searchLocation.state && !searchLocation.district ? (
+          <div className="mt-10 rounded-2xl border border-dashed border-orange-200 bg-white p-8 text-center">
+            <p className="font-semibold text-slate-800">Choose a district to search in {searchLocation.state}</p>
+            <p className="mt-2 text-sm text-slate-500">A state-only filter is not supported by the current worker-search RPC.</p>
+          </div>
+        ) : loading ? (
           <p className="mt-10 text-center text-sm text-slate-500">Loading verified workers...</p>
         ) : results.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-orange-200 bg-white p-8 text-center">
@@ -264,7 +281,7 @@ export default function SearchPage() {
               <article key={worker.user_id} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-bold text-[#7A1A1A]">{worker.business_name || "Verified Worker"}</h2>
+                    <h2 className="font-bold text-[#171717]">{worker.business_name || "Verified Worker"}</h2>
                     <p className="mt-1 flex items-center gap-1 text-sm text-slate-600">
                       <Briefcase className="h-4 w-4 text-orange-500" />
                       {titleCase(worker.vendor_type)}
@@ -284,7 +301,7 @@ export default function SearchPage() {
                 {worker.account_type === "CONTRACTOR" && (
                   <p className="mt-2 text-xs font-semibold text-slate-600">Team size: {worker.team_size || 1}</p>
                 )}
-                <button type="button" onClick={() => openBooking(worker)} className="mt-5 w-full rounded-xl bg-[#800000] px-4 py-3 text-sm font-bold text-white">
+                <button type="button" onClick={() => openBooking(worker)} className="mt-5 w-full rounded-xl bg-[#171717] px-4 py-3 text-sm font-bold text-white">
                   Request booking
                 </button>
               </article>
@@ -299,11 +316,11 @@ export default function SearchPage() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Booking request</p>
-                <h2 className="mt-1 text-xl font-bold text-[#7A1A1A]">{selectedWorker.business_name}</h2>
+                <h2 className="mt-1 text-xl font-bold text-[#171717]">{selectedWorker.business_name}</h2>
               </div>
               <div className="mt-3 rounded-xl bg-orange-50 p-3 text-xs text-slate-600">
                 {form.latitude != null ? "Your approved location coordinates will be used to check provider coverage for this booking." : "You can optionally share your location to match provider travel coverage more accurately."}
-                {form.latitude == null && <button type="button" onClick={() => requestLocation((latitude, longitude) => setForm((current) => ({ ...current, latitude, longitude })))} className="ml-2 font-bold text-[#800000]">Use my location</button>}
+                {form.latitude == null && <button type="button" onClick={() => requestLocation((latitude, longitude) => setForm((current) => ({ ...current, latitude, longitude })))} className="ml-2 font-bold text-[#171717]">Use my location</button>}
               </div>
               <button type="button" onClick={() => setSelectedWorker(null)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             </div>
@@ -322,14 +339,19 @@ export default function SearchPage() {
               <input value={form.pincode} onChange={(event) => setForm({ ...form, pincode: event.target.value })} placeholder="PIN code" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <JharkhandDistrictField
+              <LocationSelector
+                state={form.state}
                 district={form.district}
                 locationId={form.locationId}
-                onChange={({ district, locationId }) => setForm((current) => ({ ...current, district, locationId }))}
+                block={form.block}
+                panchayat={form.panchayat}
+                village={form.village}
+                includeLocality
+                required
+                onChange={({ state, district, locationId, block, panchayat, village }) => setForm((current) => ({
+                  ...current, state, district, locationId, block, panchayat, village,
+                }))}
               />
-              <input value={form.block} onChange={(event) => setForm({ ...form, block: event.target.value })} placeholder="Block" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-              <input value={form.panchayat} onChange={(event) => setForm({ ...form, panchayat: event.target.value })} placeholder="Panchayat" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-              <input value={form.village} onChange={(event) => setForm({ ...form, village: event.target.value })} placeholder="Village / City" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
               <input value={form.ward} onChange={(event) => setForm({ ...form, ward: event.target.value })} placeholder="Ward" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             </div>
             <fieldset className="mt-4">
@@ -342,7 +364,7 @@ export default function SearchPage() {
                 ))}
               </div>
             </fieldset>
-            <button type="submit" disabled={submitting} className="mt-6 w-full rounded-xl bg-[#800000] px-4 py-3 font-bold text-white disabled:opacity-60">
+            <button type="submit" disabled={submitting} className="mt-6 w-full rounded-xl bg-[#171717] px-4 py-3 font-bold text-white disabled:opacity-60">
               {submitting ? "Submitting..." : "Submit booking request"}
             </button>
           </form>

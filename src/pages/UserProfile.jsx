@@ -109,13 +109,13 @@ export default function UserProfile() {
     <main className="min-h-screen bg-gradient-to-b from-amber-50 via-[#FAF9F6] to-white px-4 pb-16 pt-24">
       <div className="mx-auto max-w-4xl">
         <header className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-amber-100">
-          <div className="h-28 bg-gradient-to-r from-[#800000] via-[#9a2c1d] to-amber-500" />
+          <div className="h-28 bg-gradient-to-r from-[#171717] via-[#9a2c1d] to-amber-500" />
           <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="-mt-10 flex items-end gap-4">
               {user.profileImage ? (
                 <img src={user.profileImage} alt="Profile" className="h-20 w-20 rounded-2xl border-4 border-white bg-white object-cover shadow" />
               ) : (
-                <div className="grid h-20 w-20 place-items-center rounded-2xl border-4 border-white bg-amber-100 text-3xl font-bold text-[#800000] shadow">{initials}</div>
+                <div className="grid h-20 w-20 place-items-center rounded-2xl border-4 border-white bg-amber-100 text-3xl font-bold text-[#171717] shadow">{initials}</div>
               )}
               <div className="pb-1">
                 <h1 className="text-2xl font-bold text-[#5C1A16]">My profile</h1>
@@ -159,7 +159,7 @@ export default function UserProfile() {
                   <span className="mt-1 block text-xs font-normal text-stone-500">Email is managed by your sign-in provider.</span>
                 </label>
               </div>
-              <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#800000] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#650000] disabled:cursor-wait disabled:opacity-60">
+              <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#650000] disabled:cursor-wait disabled:opacity-60">
                 <Save className="h-4 w-4" />{saving ? "Saving…" : "Save profile"}
               </button>
             </form>
@@ -167,7 +167,7 @@ export default function UserProfile() {
 
           <aside className="space-y-3">
             <Link to="/bookingspage" className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100 transition hover:ring-amber-300">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-rose-50 text-[#800000]"><CalendarDays className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-rose-50 text-[#171717]"><CalendarDays className="h-5 w-5" /></span>
               <span><strong className="block text-sm text-stone-900">My bookings</strong><small className="text-stone-500">View and manage requests</small></span>
             </Link>
             <Link to="/notifications" className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100 transition hover:ring-amber-300">

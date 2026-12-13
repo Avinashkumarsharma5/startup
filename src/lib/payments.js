@@ -40,7 +40,7 @@ export async function startBookingPayment({ bookingId, quotationId }) {
       name: "Sanskaraa Services",
       description: "Local services booking",
       prefill: {},
-      theme: { color: "#800000" },
+      theme: { color: "#171717" },
       handler: async (payment) => {
         try {
           const { data: verification, error: verificationError } = await client.functions.invoke("payment-verify", {

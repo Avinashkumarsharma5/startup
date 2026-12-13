@@ -110,7 +110,7 @@ export default function ServiceProviderProfile() {
       <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50 p-6">
         <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 text-center shadow-sm">
           <ShieldCheck className="mx-auto mb-4 h-12 w-12 text-orange-500" />
-          <h1 className="text-2xl font-bold text-[#7A1A1A]">Vendor dashboard unavailable</h1>
+          <h1 className="text-2xl font-bold text-[#171717]">Vendor dashboard unavailable</h1>
           <p className="mt-3 text-slate-600">No approved vendor profile is available yet for this account.</p>
         </div>
       </div>
@@ -357,7 +357,7 @@ export default function ServiceProviderProfile() {
                 {vendorData.name?.charAt(0)?.toUpperCase() || <User className="h-8 w-8" />}
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-[#7A1A1A]">{vendorData.name || "Vendor"}</h1>
+                <h1 className="text-2xl font-bold text-[#171717]">{vendorData.name || "Vendor"}</h1>
                 <div className="flex items-center gap-2 text-sm text-slate-600">
                   <Briefcase className="h-4 w-4 text-orange-500" />
                   <span>{vendorData.vendorType || "Vendor"}</span>
@@ -373,7 +373,7 @@ export default function ServiceProviderProfile() {
 
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <h2 className="mb-3 text-lg font-semibold text-[#7A1A1A]">Business info</h2>
+                <h2 className="mb-3 text-lg font-semibold text-[#171717]">Business info</h2>
                 <div className="space-y-3 text-sm text-slate-600">
                   <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-orange-500" /> {vendorData.email || "No email available"}</div>
                   <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-orange-500" /> {vendorData.phone || "No phone available"}</div>
@@ -382,7 +382,7 @@ export default function ServiceProviderProfile() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <h2 className="mb-3 text-lg font-semibold text-[#7A1A1A]">Service details</h2>
+                <h2 className="mb-3 text-lg font-semibold text-[#171717]">Service details</h2>
                 <p className="text-sm text-slate-600">{serviceList}</p>
               </div>
             </div>
@@ -391,10 +391,10 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-orange-200 bg-orange-50 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#7A1A1A]">Profile completion</h2>
+                  <h2 className="text-lg font-semibold text-[#171717]">Profile completion</h2>
                   <p className="mt-1 text-sm text-slate-600">Complete your service details to help customers understand your offering.</p>
                 </div>
-                <span className="text-2xl font-bold text-[#7A1A1A]">{completionScore}%</span>
+                <span className="text-2xl font-bold text-[#171717]">{completionScore}%</span>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
                 <div className="h-full rounded-full bg-emerald-500" style={{ width: `${completionScore}%` }} />
@@ -415,17 +415,17 @@ export default function ServiceProviderProfile() {
                   </p>
                 </div>
                 <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-                  <h2 className="text-lg font-semibold text-[#7A1A1A]">Service coverage</h2>
+                  <h2 className="text-lg font-semibold text-[#171717]">Service coverage</h2>
                   <p className="mt-1 text-sm text-slate-600">Nearby search uses your saved coordinates and this maximum travel radius. You can update your location at any time.</p>
                   <div className="mt-4 flex flex-wrap items-end gap-3">
                     <label className="min-w-48 flex-1 text-sm font-medium text-slate-700">
                       Maximum travel radius (km)
                       <input type="number" min="1" max="500" step="1" value={serviceRadius} onChange={(event) => setServiceRadius(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
                     </label>
-                    <button type="button" disabled={coverageLocating} onClick={captureServiceLocation} className="rounded-lg border border-orange-300 px-3 py-2 text-sm font-semibold text-[#800000] disabled:opacity-50">
+                    <button type="button" disabled={coverageLocating} onClick={captureServiceLocation} className="rounded-lg border border-orange-300 px-3 py-2 text-sm font-semibold text-[#171717] disabled:opacity-50">
                       {coverageLocating ? "Locating..." : vendorData.latitude != null ? "Refresh coordinates" : "Set service coordinates"}
                     </button>
-                    <button type="button" disabled={coverageSaving} onClick={() => void saveCoverage()} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                    <button type="button" disabled={coverageSaving} onClick={() => void saveCoverage()} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                       {coverageSaving ? "Saving..." : "Save coverage"}
                     </button>
                   </div>
@@ -447,7 +447,7 @@ export default function ServiceProviderProfile() {
             </div>
             {vendorData.account_type === "CONTRACTOR" && (
               <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <h2 className="text-lg font-semibold text-[#7A1A1A]">Contractor team</h2>
+                <h2 className="text-lg font-semibold text-[#171717]">Contractor team</h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-[150px_1fr]">
                   <div>
                     <label className="mb-2 block text-sm font-medium text-slate-700">Team size</label>
@@ -458,7 +458,7 @@ export default function ServiceProviderProfile() {
                     <input value={teamMembers} onChange={(event) => setTeamMembers(event.target.value)} placeholder="Ramesh - Mason, Suresh - Labour" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                   </div>
                 </div>
-                <button type="button" disabled={teamSaving} onClick={() => void saveTeamDetails()} className="mt-4 rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                <button type="button" disabled={teamSaving} onClick={() => void saveTeamDetails()} className="mt-4 rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                   {teamSaving ? "Saving..." : "Save team details"}
                 </button>
               </section>
@@ -466,7 +466,7 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-5 w-5 text-orange-600" />
-                <h2 className="text-lg font-semibold text-[#7A1A1A]">Working hours</h2>
+                <h2 className="text-lg font-semibold text-[#171717]">Working hours</h2>
               </div>
               <p className="mt-1 text-sm text-slate-600">These hours and leave dates are considered when matching future bookings. Unsaved default hours are only suggestions.</p>
               <div className="mt-4 space-y-2">
@@ -482,7 +482,7 @@ export default function ServiceProviderProfile() {
                   </div>
                 ))}
               </div>
-              <button type="button" disabled={portalSaving} onClick={() => void saveWorkingHours()} className="mt-4 rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              <button type="button" disabled={portalSaving} onClick={() => void saveWorkingHours()} className="mt-4 rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 {portalSaving ? "Saving..." : "Save working hours"}
               </button>
             </section>
@@ -490,13 +490,13 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-5 w-5 text-orange-600" />
-                <h2 className="text-lg font-semibold text-[#7A1A1A]">Leave / unavailable calendar</h2>
+                <h2 className="text-lg font-semibold text-[#171717]">Leave / unavailable calendar</h2>
               </div>
               <form onSubmit={(event) => void addLeave(event)} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="text-sm">From<input type="date" required value={leaveForm.startsOn} onChange={(event) => setLeaveForm((current) => ({ ...current, startsOn: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>
                 <label className="text-sm">To<input type="date" required min={leaveForm.startsOn || undefined} value={leaveForm.endsOn} onChange={(event) => setLeaveForm((current) => ({ ...current, endsOn: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>
                 <label className="text-sm">Reason (optional)<input maxLength="240" value={leaveForm.reason} onChange={(event) => setLeaveForm((current) => ({ ...current, reason: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>
-                <button type="submit" disabled={portalSaving} className="self-end rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Add unavailable dates</button>
+                <button type="submit" disabled={portalSaving} className="self-end rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Add unavailable dates</button>
               </form>
               <div className="mt-4 space-y-2">
                 {portalData.unavailability.length === 0 ? <p className="text-sm text-slate-500">No leave dates saved.</p> : portalData.unavailability.map((leave) => (
@@ -509,7 +509,7 @@ export default function ServiceProviderProfile() {
             </section>
 
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-lg font-semibold text-[#7A1A1A]">Service-wise pricing</h2>
+              <h2 className="text-lg font-semibold text-[#171717]">Service-wise pricing</h2>
               <p className="mt-1 text-sm text-slate-600">Indicative prices only; final booking totals remain calculated and confirmed by the platform workflow.</p>
               <form onSubmit={(event) => void saveServicePrice(event)} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="text-sm">Service
@@ -524,7 +524,7 @@ export default function ServiceProviderProfile() {
                     <option value="per_job">Per job</option><option value="per_hour">Per hour</option><option value="per_day">Per day</option><option value="per_sqft">Per sq. ft.</option><option value="per_visit">Per visit</option>
                   </select>
                 </label>
-                <button type="submit" disabled={portalSaving || !portalData.services.length} className="self-end rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save price</button>
+                <button type="submit" disabled={portalSaving || !portalData.services.length} className="self-end rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save price</button>
               </form>
               {!portalData.services.length && <p className="mt-3 text-sm text-amber-700">No active catalog services are available to price yet.</p>}
               <div className="mt-4 space-y-2">
@@ -540,7 +540,7 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-orange-600" />
-                <h2 className="text-lg font-semibold text-[#7A1A1A]">Document expiry alerts</h2>
+                <h2 className="text-lg font-semibold text-[#171717]">Document expiry alerts</h2>
               </div>
               <p className="mt-1 text-sm text-slate-600">Save expiry dates only for documents that have one. This stores reminder metadata, not document files or numbers.</p>
               <form onSubmit={(event) => void saveDocumentExpiry(event)} className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -548,7 +548,7 @@ export default function ServiceProviderProfile() {
                   <option>Business proof</option><option>Trade license</option><option>Professional license</option><option>Insurance</option><option>Other document</option>
                 </select>
                 <input type="date" required value={documentExpiry.expiresOn} onChange={(event) => setDocumentExpiry((current) => ({ ...current, expiresOn: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-                <button type="submit" disabled={portalSaving} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save expiry reminder</button>
+                <button type="submit" disabled={portalSaving} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save expiry reminder</button>
               </form>
               <div className="mt-4 space-y-2">
                 {portalData.documentExpiries.length === 0 ? <p className="text-sm text-slate-500">No expiry reminders added.</p> : portalData.documentExpiries.map((document) => {
@@ -565,10 +565,10 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#7A1A1A]">Earnings, completed jobs & payouts</h2>
+                  <h2 className="text-lg font-semibold text-[#171717]">Earnings, completed jobs & payouts</h2>
                   <p className="mt-1 text-sm text-slate-600">Amounts shown come from verified payment and payout ledger records.</p>
                 </div>
-                <button type="button" disabled={payoutRequesting || payoutEligible <= 0} onClick={() => void submitPayoutRequest()} className="rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                <button type="button" disabled={payoutRequesting || payoutEligible <= 0} onClick={() => void submitPayoutRequest()} className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                   {payoutRequesting ? "Submitting..." : `Request payout · ₹${payoutEligible.toLocaleString("en-IN")}`}
                 </button>
               </div>
@@ -601,7 +601,7 @@ export default function ServiceProviderProfile() {
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-center gap-2">
                 <Star className="h-5 w-5 text-amber-500" />
-                <h2 className="text-lg font-semibold text-[#7A1A1A]">Customer reviews</h2>
+                <h2 className="text-lg font-semibold text-[#171717]">Customer reviews</h2>
               </div>
               <div className="mt-3 space-y-3">
                 {portalData.reviews.length === 0 ? <p className="text-sm text-slate-500">No customer reviews yet.</p> : portalData.reviews.map((review) => (
@@ -614,7 +614,7 @@ export default function ServiceProviderProfile() {
             </section>
 
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-lg font-semibold text-[#7A1A1A]">Completed jobs report · {completedJobCount} total</h2>
+              <h2 className="text-lg font-semibold text-[#171717]">Completed jobs report · {completedJobCount} total</h2>
               {completedBookings.length === 0 ? <p className="mt-3 text-sm text-slate-500">No completed jobs recorded yet.</p> : (
                 <div className="mt-3 space-y-2">
                   {completedBookings.map((booking) => (
@@ -627,7 +627,7 @@ export default function ServiceProviderProfile() {
               )}
             </section>
             <section className="mt-8">
-              <h2 className="mb-3 text-lg font-semibold text-[#7A1A1A]">Assigned bookings</h2>
+              <h2 className="mb-3 text-lg font-semibold text-[#171717]">Assigned bookings</h2>
               {bookings.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No bookings are assigned to you yet.</p> : <div className="space-y-3">
                 {bookings.map((booking) => <ProviderBookingCard key={booking.id} booking={booking} onError={setErrorMessage} onBookingUpdated={refreshProviderBookings} />)}
               </div>}
@@ -713,18 +713,18 @@ function ProviderBookingCard({ booking, onError, onBookingUpdated }) {
     }
   };
   return <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-[#7A1A1A]">{booking.service || booking.event || "Service booking"}</h3><p className="text-sm text-slate-600">{booking.date || "Date not set"} · {booking.address || "Address not set"}</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{booking.status}</span></div>
-    <div className="mt-3 flex flex-wrap gap-2">{actions.map((action) => <button key={action} disabled={busy} onClick={() => void transition(action)} className="rounded-lg bg-[#800000] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{action === "REJECTED" ? "Decline & rematch" : action.replaceAll("_", " ")}</button>)}
-      {["ACCEPTED", "ON_THE_WAY", "ARRIVED", "IN_PROGRESS"].includes(booking.status?.toUpperCase().replaceAll(" ", "_")) && <button onClick={() => void toggleLocation()} className="rounded-lg border border-orange-300 px-3 py-2 text-xs font-semibold text-[#800000]">{sharing ? "Stop location sharing" : "Share live location"}</button>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-[#171717]">{booking.service || booking.event || "Service booking"}</h3><p className="text-sm text-slate-600">{booking.date || "Date not set"} · {booking.address || "Address not set"}</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{booking.status}</span></div>
+    <div className="mt-3 flex flex-wrap gap-2">{actions.map((action) => <button key={action} disabled={busy} onClick={() => void transition(action)} className="rounded-lg bg-[#171717] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{action === "REJECTED" ? "Decline & rematch" : action.replaceAll("_", " ")}</button>)}
+      {["ACCEPTED", "ON_THE_WAY", "ARRIVED", "IN_PROGRESS"].includes(booking.status?.toUpperCase().replaceAll(" ", "_")) && <button onClick={() => void toggleLocation()} className="rounded-lg border border-orange-300 px-3 py-2 text-xs font-semibold text-[#171717]">{sharing ? "Stop location sharing" : "Share live location"}</button>}</div>
     {booking.pricingType === "INSPECTION" && (
       <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
-        <p className="text-sm font-bold text-[#7A1A1A]">Submit final quotation</p>
+        <p className="text-sm font-bold text-[#171717]">Submit final quotation</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <input type="number" min="1" step="0.01" value={quoteAmount} onChange={(event) => setQuoteAmount(event.target.value)} placeholder="Total amount (₹)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           <textarea rows="3" value={quoteItems} onChange={(event) => setQuoteItems(event.target.value)} placeholder={"Work items, one per line"} className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:row-span-2" />
           <textarea rows="2" value={quoteNotes} onChange={(event) => setQuoteNotes(event.target.value)} placeholder="Notes for the customer" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
-        <button type="button" disabled={busy || !quoteAmount} onClick={() => void submitQuote()} className="mt-3 rounded-lg bg-[#800000] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="button" disabled={busy || !quoteAmount} onClick={() => void submitQuote()} className="mt-3 rounded-lg bg-[#171717] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           Send quotation
         </button>
       </div>

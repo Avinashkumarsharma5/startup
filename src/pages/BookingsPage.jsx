@@ -35,7 +35,7 @@ function LiveLocation({ bookingId }) {
       href={`https://www.google.com/maps?q=${location.latitude},${location.longitude}`}
       target="_blank"
       rel="noreferrer"
-      className="text-sm font-semibold text-[#800000] underline"
+      className="text-sm font-semibold text-[#171717] underline"
     >
       View worker live location
     </a>
@@ -188,11 +188,11 @@ export default function BookingsPage() {
     });
 
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-24 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-24 pt-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">My marketplace</p>
-          <h1 className="mt-1 text-3xl font-bold text-[#7A1A1A]">My Service Bookings</h1>
+          <h1 className="mt-1 text-3xl font-bold text-[#171717]">My Service Bookings</h1>
           <p className="mt-2 text-sm text-slate-600">Track assignment, quotation, payment and service progress.</p>
         </div>
 
@@ -219,7 +219,7 @@ export default function BookingsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-700">{booking.service || booking.event || "Local service"}</p>
-                    <h2 className="mt-1 text-xl font-bold text-[#7A1A1A]">{booking.event || booking.service}</h2>
+                    <h2 className="mt-1 text-xl font-bold text-[#171717]">{booking.event || booking.service}</h2>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusTone(booking.status)}`}>{booking.status}</span>
                 </div>
@@ -235,7 +235,7 @@ export default function BookingsPage() {
                     <p className="text-xs text-slate-500">Payment status</p>
                     <p className="font-bold text-slate-800">{booking.paymentStatus || "UNPAID"}</p>
                   </div>
-                  <p className="text-lg font-bold text-[#800000]">₹{Number(booking.totalAmount || 0).toLocaleString("en-IN")}</p>
+                  <p className="text-lg font-bold text-[#171717]">₹{Number(booking.totalAmount || 0).toLocaleString("en-IN")}</p>
                 </div>
 
                 {["Assigned", "Accepted", "On the way", "Arrived", "In progress"].includes(booking.status) && (
@@ -250,7 +250,7 @@ export default function BookingsPage() {
                       <div key={quote.id} className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-bold text-[#800000]">Quotation · ₹{Number(quote.amount).toLocaleString("en-IN")}</p>
+                            <p className="font-bold text-[#171717]">Quotation · ₹{Number(quote.amount).toLocaleString("en-IN")}</p>
                             {quote.notes && <p className="mt-1 text-xs text-slate-600">{quote.notes}</p>}
                           </div>
                           <span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-slate-700">{quote.status}</span>
@@ -269,7 +269,7 @@ export default function BookingsPage() {
                             } catch (error) {
                               toast.error(error.message || "Payment could not be completed.");
                             }
-                          }} className="mt-3 rounded-lg bg-[#800000] px-4 py-2 text-xs font-bold text-white">Pay securely online</button>
+                          }} className="mt-3 rounded-lg bg-[#171717] px-4 py-2 text-xs font-bold text-white">Pay securely online</button>
                         )}
                       </div>
                     ))}
@@ -296,12 +296,12 @@ export default function BookingsPage() {
                           <textarea maxLength={2000} rows="3" value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
                         </label>
                         <div className="mt-3 flex gap-2">
-                          <button type="button" disabled={reviewSubmitting} onClick={() => void saveReview(booking)} className="rounded-lg bg-[#800000] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">{reviewSubmitting ? "Submitting..." : "Submit review"}</button>
+                          <button type="button" disabled={reviewSubmitting} onClick={() => void saveReview(booking)} className="rounded-lg bg-[#171717] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">{reviewSubmitting ? "Submitting..." : "Submit review"}</button>
                           <button type="button" disabled={reviewSubmitting} onClick={() => setReviewingId("")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button>
                         </div>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => { setReviewingId(booking.id); setReviewRating(5); setReviewComment(""); }} className="rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-semibold text-[#800000]">
+                      <button type="button" onClick={() => { setReviewingId(booking.id); setReviewRating(5); setReviewComment(""); }} className="rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-semibold text-[#171717]">
                         Rate this completed service
                       </button>
                     )}
@@ -339,7 +339,7 @@ export default function BookingsPage() {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
           <form onSubmit={saveEdit} className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-start justify-between">
-              <h2 className="text-lg font-bold text-[#7A1A1A]">Edit pending booking</h2>
+              <h2 className="text-lg font-bold text-[#171717]">Edit pending booking</h2>
               <button type="button" onClick={() => setEditing(null)} className="text-slate-500">Close</button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -348,7 +348,7 @@ export default function BookingsPage() {
             </div>
             <textarea rows="3" value={editing.address || ""} onChange={(event) => setEditing({ ...editing, address: event.target.value })} className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Full address" />
             <textarea rows="3" value={editing.notes || editing.problem || ""} onChange={(event) => setEditing({ ...editing, notes: event.target.value })} className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Work details" />
-            <button type="submit" className="mt-4 w-full rounded-lg bg-[#800000] px-4 py-3 text-sm font-bold text-white">Save changes</button>
+            <button type="submit" className="mt-4 w-full rounded-lg bg-[#171717] px-4 py-3 text-sm font-bold text-white">Save changes</button>
           </form>
         </div>
       )}

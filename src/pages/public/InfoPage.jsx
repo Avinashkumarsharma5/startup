@@ -17,10 +17,10 @@ export default function InfoPage({ page: pageProp }) {
   const page = pageProp || routePage || "about";
   const content = CONTENT[page] || CONTENT.about;
   return (
-    <main className="min-h-screen bg-[#FFF9F2] px-4 pb-28 pt-24 sm:px-6">
+    <main className="min-h-screen bg-[#FFF2F2] px-4 pb-28 pt-24 sm:px-6">
       <Helmet><title>{content.title} | Sanskaraa</title><meta name="description" content={content.intro} /></Helmet>
       <div className="mx-auto max-w-4xl rounded-[2rem] border border-orange-100 bg-white p-6 shadow-sm sm:p-10">
-        <h1 className="text-3xl font-bold text-[#7A1A1A]">{content.title}</h1>
+        <h1 className="text-3xl font-bold text-[#171717]">{content.title}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">{content.intro}</p>
         <div className="mt-8 space-y-6">
           {content.sections.map(([heading, text]) => (

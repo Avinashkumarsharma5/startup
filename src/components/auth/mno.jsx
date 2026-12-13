@@ -70,7 +70,7 @@ export default function MobileNumber() {
           <Phone aria-hidden="true" className="h-7 w-7" />
         </div>
         <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-orange-700">One last step</p>
-        <h1 id="mobile-title" className="mt-2 text-center text-3xl font-bold text-[#7A1A1A]">Add a contact number</h1>
+        <h1 id="mobile-title" className="mt-2 text-center text-3xl font-bold text-[#171717]">Add a contact number</h1>
         <p className="mt-3 text-center text-sm leading-6 text-slate-600">
           We use this number for booking communication and service updates.
         </p>
@@ -107,7 +107,7 @@ export default function MobileNumber() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7A1A1A] px-4 py-3.5 font-bold text-white transition hover:bg-[#641414] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 py-3.5 font-bold text-white transition hover:bg-[#222222] focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : null}
             {loading ? "Saving..." : "Continue"}
@@ -115,7 +115,7 @@ export default function MobileNumber() {
           </button>
         </form>
 
-        <button type="button" onClick={handleSwitchAccount} disabled={loading} className="mt-5 w-full text-center text-sm font-semibold text-slate-500 hover:text-[#7A1A1A] disabled:opacity-50">
+        <button type="button" onClick={handleSwitchAccount} disabled={loading} className="mt-5 w-full text-center text-sm font-semibold text-slate-500 hover:text-[#171717] disabled:opacity-50">
           Sign out and use another account
         </button>
       </motion.section>
