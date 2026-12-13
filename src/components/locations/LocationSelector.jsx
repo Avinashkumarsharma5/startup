@@ -257,6 +257,7 @@ export default function LocationSelector({
   const renderLocationField = ({ key, label, rows, selectedId, parentSelected, level }) => {
     if (!includeLocality) return null;
     const isSelect = parentSelected && rows.length > 0;
+    const isLoading = parentSelected && loading[level];
     return (
       <label className="block text-sm font-semibold text-slate-700" key={key}>
         {label}
@@ -283,6 +284,10 @@ export default function LocationSelector({
             <option value="">Select {label.toLowerCase()}</option>
             {rows.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
           </select>
+        ) : isLoading ? (
+          <select disabled className={`${fieldClassName} bg-slate-50 text-slate-500`}>
+            <option>Loading {label.toLowerCase()}s...</option>
+          </select>
         ) : (
           <>
             <input
@@ -291,7 +296,11 @@ export default function LocationSelector({
               placeholder={`Enter ${label.toLowerCase()}`}
               className={fieldClassName}
             />
-            {loadErrors[level] && <span role="alert" className="mt-1 block text-xs font-normal text-amber-700">{loadErrors[level]}</span>}
+            {loadErrors[level] ? (
+              <span role="alert" className="mt-1 block text-xs font-normal text-amber-700">{loadErrors[level]}</span>
+            ) : parentSelected ? (
+              <span className="mt-1 block text-xs font-normal text-slate-500">No {label.toLowerCase()} data imported yet; enter it manually.</span>
+            ) : null}
           </>
         )}
       </label>
