@@ -61,4 +61,15 @@ describe("LocationSelector", () => {
 
     await waitFor(() => expect(screen.getByPlaceholderText("Enter state or UT")).toBeTruthy());
   });
+
+  it("explains when lower-level administrative data has not been imported", async () => {
+    fetchLocationsByParent.mockImplementation(async (parentId, level) => (
+      level === "DISTRICT" ? [{ id: "district-1", name: "Ranchi" }] : []
+    ));
+    render(<LocationSelector state="Jharkhand" includeLocality onChange={vi.fn()} />);
+
+    await waitFor(() => expect(screen.getByLabelText("District").querySelector("option[value='district-1']")).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("District"), { target: { value: "district-1" } });
+    await waitFor(() => expect(screen.getByText("No block data imported yet; enter it manually.")).toBeTruthy());
+  });
 });

@@ -1,9 +1,13 @@
--- State/UT names and LGD codes sourced from https://lgdirectory.gov.in/globalviewstateforcitizen.do
+-- State/UT data sourced from https://lgdirectory.gov.in/globalviewstateforcitizen.do.
+-- Jharkhand keeps the existing IN-JH code for compatibility with the earlier seed.
 do $$
 declare
   has_slug boolean;
   has_sort_order boolean;
+  has_parent_id boolean;
   state_row record;
+  district_row record;
+  jharkhand_id uuid;
 begin
   select exists (
     select 1
@@ -21,6 +25,14 @@ begin
       and column_name = 'sort_order'
   ) into has_sort_order;
 
+  select exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'locations'
+      and column_name = 'parent_id'
+  ) into has_parent_id;
+
   for state_row in
     select *
     from (values
@@ -37,7 +49,7 @@ begin
       ('IN-LGD-S-6', 'Haryana', 'haryana', 11),
       ('IN-LGD-S-2', 'Himachal Pradesh', 'himachal-pradesh', 12),
       ('IN-LGD-S-1', 'Jammu And Kashmir', 'jammu-and-kashmir', 13),
-      ('IN-LGD-S-20', 'Jharkhand', 'jharkhand', 14),
+      ('IN-JH', 'Jharkhand', 'jharkhand', 14),
       ('IN-LGD-S-29', 'Karnataka', 'karnataka', 15),
       ('IN-LGD-S-32', 'Kerala', 'kerala', 16),
       ('IN-LGD-S-37', 'Ladakh', 'ladakh', 17),
@@ -79,5 +91,69 @@ begin
         using state_row.code, state_row.name;
     end if;
   end loop;
+
+  if has_parent_id then
+    select id
+      into jharkhand_id
+      from public.locations
+      where level = 'STATE'
+        and lower(btrim(name)) = 'jharkhand'
+        and is_active
+      limit 1;
+
+    if jharkhand_id is not null then
+      for district_row in
+        select *
+        from (values
+          ('IN-JH-BOK', 'Bokaro', 'bokaro', 1),
+          ('IN-JH-CHAT', 'Chatra', 'chatra', 2),
+          ('IN-JH-DEO', 'Deoghar', 'deoghar', 3),
+          ('IN-JH-DHAN', 'Dhanbad', 'dhanbad', 4),
+          ('IN-JH-DUM', 'Dumka', 'dumka', 5),
+          ('IN-JH-E-SINGH', 'East Singhbhum', 'east-singhbhum', 6),
+          ('IN-JH-GAR', 'Garhwa', 'garhwa', 7),
+          ('IN-JH-GIR', 'Giridih', 'giridih', 8),
+          ('IN-JH-GOD', 'Godda', 'godda', 9),
+          ('IN-JH-GUM', 'Gumla', 'gumla', 10),
+          ('IN-JH-HAZ', 'Hazaribagh', 'hazaribagh', 11),
+          ('IN-JH-JAM', 'Jamtara', 'jamtara', 12),
+          ('IN-JH-KHU', 'Khunti', 'khunti', 13),
+          ('IN-JH-KOD', 'Koderma', 'koderma', 14),
+          ('IN-JH-LAT', 'Latehar', 'latehar', 15),
+          ('IN-JH-LOH', 'Lohardaga', 'lohardaga', 16),
+          ('IN-JH-PAK', 'Pakur', 'pakur', 17),
+          ('IN-JH-PAL', 'Palamu', 'palamu', 18),
+          ('IN-JH-RAM', 'Ramgarh', 'ramgarh', 19),
+          ('IN-JH-RAN', 'Ranchi', 'ranchi', 20),
+          ('IN-JH-SAH', 'Sahibganj', 'sahibganj', 21),
+          ('IN-JH-S-KH', 'Seraikela-Kharsawan', 'seraikela-kharsawan', 22),
+          ('IN-JH-SIM', 'Simdega', 'simdega', 23),
+          ('IN-JH-W-SINGH', 'West Singhbhum', 'west-singhbhum', 24)
+        ) as districts(code, name, slug, sort_order)
+      loop
+        if has_slug and has_sort_order then
+          execute 'insert into public.locations (parent_id, code, slug, name, level, is_active, sort_order)
+            values ($1, $2, $3, $4, ''DISTRICT'', true, $5)
+            on conflict do nothing'
+            using jharkhand_id, district_row.code, district_row.slug, district_row.name, district_row.sort_order;
+        elsif has_slug then
+          execute 'insert into public.locations (parent_id, code, slug, name, level, is_active)
+            values ($1, $2, $3, $4, ''DISTRICT'', true)
+            on conflict do nothing'
+            using jharkhand_id, district_row.code, district_row.slug, district_row.name;
+        elsif has_sort_order then
+          execute 'insert into public.locations (parent_id, code, name, level, is_active, sort_order)
+            values ($1, $2, $3, ''DISTRICT'', true, $4)
+            on conflict do nothing'
+            using jharkhand_id, district_row.code, district_row.name, district_row.sort_order;
+        else
+          execute 'insert into public.locations (parent_id, code, name, level, is_active)
+            values ($1, $2, $3, ''DISTRICT'', true)
+            on conflict do nothing'
+            using jharkhand_id, district_row.code, district_row.name;
+        end if;
+      end loop;
+    end if;
+  end if;
 end;
 $$;
